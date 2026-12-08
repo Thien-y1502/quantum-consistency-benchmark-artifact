@@ -1,0 +1,32 @@
+{
+  "stem": "fig4",
+  "preset": "springer_snjnl",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T18:27:44.062624+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig4.pdf",
+      "sha256": "7536ac34cead6a2492423d88adc6143aa3ea684e80b874088fa42a24e5210e26"
+    },
+    "svg": {
+      "file": "fig4.svg",
+      "sha256": "13a5f7d5107cdd5a4dc61efc4ac02fa38c1c27da34251d6b9ba30d1439e61938"
+    },
+    "png": {
+      "file": "fig4.png",
+      "sha256": "e2bf06724baf014b3b29a5df6032246c5d97244bd8f8cee8b75cdba4eaa3a2f4"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "plot_data.csv",
+      "sha256": "030ebe564158aa02f9e4aa3ec8fcacc7e3a3d9cfcf86b573586b31100029cf73"
+    },
+    {
+      "path": "p6_results_frozen.json",
+      "sha256": "3b6d4d13b9bd5613aba39821b525eaa21f403cf8ed8f28f968bed3b077d2c5fb"
+    }
+  ],
+  "notes": "Spearman associations between standard-protocol physical defects and shifted excess error."
+}

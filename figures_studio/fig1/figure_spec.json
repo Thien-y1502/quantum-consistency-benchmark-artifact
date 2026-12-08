@@ -1,0 +1,13 @@
+{
+  "figure_id": "fig1",
+  "title": "Five-axis physical-consistency protocol and terminal-oracle paradox",
+  "research_question": "RQ0 / RQ3 (Protocol Overview & Relaxation Illusion)",
+  "source_csv": "D:\\AI_WORK\\Fix_paper\\Q1_UPGRADE_202612\\06_J23_Beyond_Traj\\reproducibility\\fig1_hero_data.csv",
+  "source_sha256": "61de4579e7bbfdd905147553d017133859ae7eee1dd39ff39dc6ed00a07af2da",
+  "palette": "Okabe-Ito",
+  "formats": [
+    "pdf",
+    "svg",
+    "png"
+  ]
+}

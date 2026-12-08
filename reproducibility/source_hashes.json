@@ -1,0 +1,79 @@
+{
+  "frozen_result_sha256": "5055d7b4b51726f0f084a300eacb72cebf9f58b8c188bcab97d42294d3ced4db",
+  "p6_benchmark_sha256": "8f5a2e0b47e83f6df94934eecee7f5f7f821cf76a5a807cdec1d89859fbfbdeb",
+  "reproducibility": "Plots from stored results only. No QPU, simulation, model training, or independent rerun performed.",
+  "files": [
+    {
+      "relative_path": "figures/figure_associations.pdf",
+      "sha256": "5d9ae02f275472727917d5573ae8f57f1b1efb3b8831067ca20061764ce4ebfe"
+    },
+    {
+      "relative_path": "figures/figure_associations.png",
+      "sha256": "f545a88dbd516b8b99d063696184915bc33e7572b425c3f25dc12b87ea4ada43"
+    },
+    {
+      "relative_path": "figures/figure_associations.svg",
+      "sha256": "cf8f72ed929cee07ab9f581a2c3846e6a7546a17f16617a33cc4387ef91314c8"
+    },
+    {
+      "relative_path": "figures/figure_rankings.pdf",
+      "sha256": "604bf7f0b32c2eadeaa6eff3a313980e09dbd84734cf914065c98add3b2302a8"
+    },
+    {
+      "relative_path": "figures/figure_rankings.png",
+      "sha256": "c460d2db191c7bfa668a5e8511c8e963069fde93f43aa8fa601e7b4c5f266e2a"
+    },
+    {
+      "relative_path": "figures/figure_rankings.svg",
+      "sha256": "3aee6151247db2679ee2673700b177eca829bba15490ee845a71e9fe8901fdeb"
+    },
+    {
+      "relative_path": "figures/figure_transient_skill.pdf",
+      "sha256": "0f7ffad3bb75549f663a67ef770670e8fd429f981366ea0ab8622915e18d0dbf"
+    },
+    {
+      "relative_path": "figures/figure_transient_skill.png",
+      "sha256": "db87dc2d92da5eb878e1a91c2cc1a9b106245d75512bbafcce67d077e58e8acb"
+    },
+    {
+      "relative_path": "figures/figure_transient_skill.svg",
+      "sha256": "730f527530973c818ecae3c2a46d5a5bc2c7129bf2e1e7bd72d64aef25073680"
+    },
+    {
+      "relative_path": "main.tex",
+      "sha256": "d6fa542ce7499c0d8d9801a8c65aa11c6b3eaaba990d1d7ca56ff94ce6ff9692"
+    },
+    {
+      "relative_path": "reproducibility/p2_eval.csv",
+      "sha256": "cdad9b88c46a1852fa085c00f427c4b434bfb3727f01493b7a718a819fba862c"
+    },
+    {
+      "relative_path": "reproducibility/p3_equivariance.csv",
+      "sha256": "28a9d154546abf2a6496ed573904a56fdd875693e2dd0a51866db347fb1039c9"
+    },
+    {
+      "relative_path": "reproducibility/p3_eval.csv",
+      "sha256": "779247216b652472d7a3270a04d42a18f48686c9eeac1dd301618b1fc8eb76a3"
+    },
+    {
+      "relative_path": "reproducibility/p4_control_units.csv",
+      "sha256": "326f5a0ae36f0eeba48ddbbda49981210e800068fab4268c072fe7b04b187089"
+    },
+    {
+      "relative_path": "reproducibility/p6_results_frozen.json",
+      "sha256": "3b6d4d13b9bd5613aba39821b525eaa21f403cf8ed8f28f968bed3b077d2c5fb"
+    },
+    {
+      "relative_path": "reproducibility/reproduce_figures.py",
+      "sha256": "91d36865a3cd2fba59885dd9ff8fe486caa99f48b8ca9c5920c73128e77898ae"
+    },
+    {
+      "relative_path": "reproducibility/requirements.txt",
+      "sha256": "cf54581cc871cecdaa0890cd89e738d043c65ee127ec9c500f373aff9127621b"
+    },
+    {
+      "relative_path": "sn-jnl.cls",
+      "sha256": "b376d04478b878a4ab0292c2abd56e5cf92ea2ec24c3a09c07852ef4280e7435"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "figure_id": "fig5",
+  "title": "Mean state fidelity versus transient skill across three tasks",
+  "research_question": "RQ3 (Dissipative Relaxation vs. Transient Prediction)",
+  "source_csv": "D:\\AI_WORK\\Fix_paper\\Q1_UPGRADE_202612\\06_J23_Beyond_Traj\\reproducibility\\fig5_transient_data.csv",
+  "source_sha256": "a383291ad32bba817c1ad6ed2a2859bd8fc3f68619251e764c2d9f25aab4d102",
+  "palette": "Okabe-Ito",
+  "formats": [
+    "pdf",
+    "svg",
+    "png"
+  ]
+}

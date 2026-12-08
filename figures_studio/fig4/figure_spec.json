@@ -1,0 +1,13 @@
+{
+  "figure_id": "fig4",
+  "title": "Shifted-protocol failure associations across frozen model-seed units",
+  "research_question": "RQ2 (Standard-Protocol Defects vs. Shifted-Protocol Excess Error)",
+  "source_csv": "D:\\AI_WORK\\Fix_paper\\Q1_UPGRADE_202612\\06_J23_Beyond_Traj\\reproducibility\\fig4_associations_data.csv",
+  "source_sha256": "030ebe564158aa02f9e4aa3ec8fcacc7e3a3d9cfcf86b573586b31100029cf73",
+  "palette": "Okabe-Ito",
+  "formats": [
+    "pdf",
+    "svg",
+    "png"
+  ]
+}

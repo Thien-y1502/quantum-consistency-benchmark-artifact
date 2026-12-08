@@ -1,0 +1,8 @@
+panel,item,metric,value,shifted_excess
+a_gauge_commuting,GQIN,equiv_err_max,5.161684239228349e-15,3e-09
+a_gauge_commuting,QIN-noneq,equiv_err_max,0.574134204677165,0.127236
+a_gauge_commuting,MPNN,equiv_err_max,3.623897888296071,0.27682
+b_choi_cone,"Free-linear (W8,dM2)",choi_negativity_max,0.2021989709806719,0.008872
+b_choi_cone,"CPTP-ME (W8,dM2)",choi_negativity_max,0.0,0.001636
+b_choi_cone,Banchi-RNN (T2a),linearity_defect_max,0.26805074016253155,0.016032
+b_choi_cone,AIQD-su(2) (T2a),linearity_defect_max,0.5108357568581899,0.042317

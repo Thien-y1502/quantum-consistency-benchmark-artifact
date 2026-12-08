@@ -1,0 +1,273 @@
+{
+
+ "project_id": "QIN-P6-BENCH",
+
+ "search_boundary": {
+
+  "date_started": "2026-10-25",
+
+  "last_refreshed": "2026-10-25",
+
+  "sources": [
+
+   "arXiv",
+
+   "Quantum",
+
+   "Scientific Data",
+
+   "Frontiers in Physics",
+
+   "NeurIPS D&B"
+
+  ],
+
+  "date_range": "2018-2026",
+
+  "query_families": [
+
+   "open-quantum surrogate benchmark",
+
+   "physical consistency metrics",
+
+   "trivial predictor controls",
+
+   "PDE surrogate benchmarks"
+
+  ],
+
+  "forward_backward_snowballing": true,
+
+  "unresolved_access_gaps": [
+
+   "Ahmed 2026 full text"
+
+  ]
+
+ },
+
+ "papers": [
+
+  {
+
+   "id": "Ahmed2026",
+
+   "title": "When does dissipation help neural surrogates learn open quantum dynamics?",
+
+   "year": 2026,
+
+   "venue": "arXiv 2606.23894",
+
+   "publication_type": "preprint",
+
+   "doi": "10.48550/arXiv.2606.23894",
+
+   "primary_source": true,
+
+   "closest_work": true,
+
+   "problem": "learnability of open dynamics by NODE surrogates",
+
+   "assumptions": [
+
+    "see notes/02"
+
+   ],
+
+   "technical_object": "NODE on open XYZ chains; trivial/static baselines",
+
+   "method": "NODE on open XYZ chains; trivial/static baselines",
+
+   "guarantee": "none stated",
+
+   "evaluation": "fidelity",
+
+   "limitations": [
+
+    "fidelity-only; no CP/linearity/symmetry"
+
+   ],
+
+   "verification_status": "UNVERIFIED"
+
+  },
+
+  {
+
+   "id": "Sentz2026",
+
+   "title": "Learning thermodynamic master equations for open quantum systems",
+
+   "year": 2026,
+
+   "venue": "Quantum (arXiv 2506.01882)",
+
+   "publication_type": "journal",
+
+   "doi": "10.48550/arXiv.2506.01882",
+
+   "primary_source": true,
+
+   "closest_work": true,
+
+   "problem": "thermodynamically consistent learned master equations",
+
+   "assumptions": [
+
+    "see notes/02"
+
+   ],
+
+   "technical_object": "GENERIC nonlinear master equation",
+
+   "method": "GENERIC nonlinear master equation",
+
+   "guarantee": "none stated",
+
+   "evaluation": "trace distance, PSD violation, trace",
+
+   "limitations": [
+
+    "no cross-model benchmark; CP not tested"
+
+   ],
+
+   "verification_status": "PARTIAL"
+
+  },
+
+  {
+
+   "id": "QDataSet2022",
+
+   "title": "QDataSet, quantum datasets for machine learning",
+
+   "year": 2022,
+
+   "venue": "Scientific Data 9, 582",
+
+   "publication_type": "journal",
+
+   "doi": "10.1038/s41597-022-01639-1",
+
+   "primary_source": true,
+
+   "closest_work": true,
+
+   "problem": "datasets for QML",
+
+   "assumptions": [
+
+    "see notes/02"
+
+   ],
+
+   "technical_object": "52 simulated one/two-qubit datasets",
+
+   "method": "52 simulated one/two-qubit datasets",
+
+   "guarantee": "none stated",
+
+   "evaluation": "none (datasets)",
+
+   "limitations": [
+
+    "no consistency protocol"
+
+   ],
+
+   "verification_status": "PARTIAL"
+
+  },
+
+  {
+
+   "id": "QD3SET2023",
+
+   "title": "QD3SET-1: a database with quantum dissipative dynamics data sets",
+
+   "year": 2023,
+
+   "venue": "Frontiers in Physics 11, 1223973",
+
+   "publication_type": "journal",
+
+   "doi": "10.3389/fphy.2023.1223973",
+
+   "primary_source": true,
+
+   "closest_work": true,
+
+   "problem": "HEOM/LTLME reference data",
+
+   "assumptions": [
+
+    "see notes/02"
+
+   ],
+
+   "technical_object": "spin-boson and FMO trajectories",
+
+   "method": "spin-boson and FMO trajectories",
+
+   "guarantee": "none stated",
+
+   "evaluation": "none (data)",
+
+   "limitations": [
+
+    "single initial state"
+
+   ],
+
+   "verification_status": "PARTIAL"
+
+  },
+
+  {
+
+   "id": "PDEBench2022",
+
+   "title": "PDEBench: an extensive benchmark for scientific machine learning",
+
+   "year": 2022,
+
+   "venue": "NeurIPS Datasets and Benchmarks",
+
+   "publication_type": "conference",
+
+   "doi": "10.48550/arXiv.2210.07182",
+
+   "primary_source": true,
+
+   "closest_work": false,
+
+   "problem": "PDE surrogate benchmark",
+
+   "assumptions": [
+
+    "see notes/02"
+
+   ],
+
+   "technical_object": "datasets + metrics incl. conserved-quantity RMSE",
+
+   "method": "datasets + metrics incl. conserved-quantity RMSE",
+
+   "guarantee": "none stated",
+
+   "evaluation": "nRMSE, cRMSE, bRMSE",
+
+   "limitations": [
+
+    "classical PDEs"
+
+   ],
+
+   "verification_status": "PARTIAL"
+
+  }
+
+ ]
+
+}

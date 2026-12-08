@@ -1,0 +1,12 @@
+panel,axis_or_model,role,fidelity_all,fidelity_late,td_transient,transient_skill
+b_terminal_oracle,Persistence,baseline,0.4418495297431946,0.40499141812324524,0.56271892786026,-4.39370059967041
+b_terminal_oracle,Exact steady state,oracle,0.9677296876907349,0.9995981454849243,0.1422196328639984,0.0
+b_terminal_oracle,"CPTP-ME (W8,dM2)",surrogate,0.9999688267707825,0.9999609589576721,0.0028015989810228348,0.9748891592025757
+b_terminal_oracle,"Markov (W1,dM1)",surrogate,0.9997164011001587,0.9998044371604919,0.011376965790987015,0.8993775248527527
+b_terminal_oracle,GRU-AR,surrogate,0.999946653842926,0.9999344348907471,0.004509699996560812,0.96119624376297
+a_protocol_axis,Axis1_Trajectory_TD,Eq.(3),,,,
+a_protocol_axis,Axis2_State_Validity,Eq.(4),,,,
+a_protocol_axis,Axis3_Mixture_Linearity,"Prop.1 (77,184 checks, 0 viol.)",,,,
+a_protocol_axis,Axis4_Choi_Positivity,"Prop.2 (19,296 checks, 0 viol.)",,,,
+a_protocol_axis,Axis5_Frame_Covariance,Eq.(11),,,,
+a_protocol_axis,Axis6_Transient_Skill,Eq.(14),,,,

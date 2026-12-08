@@ -1,0 +1,13 @@
+{
+  "figure_id": "fig2",
+  "title": "Local-frame covariance commuting test and Choi process positivity cone",
+  "research_question": "Theory (Propositions 1 and 2, Local-Frame Covariance)",
+  "source_csv": "D:\\AI_WORK\\Fix_paper\\Q1_UPGRADE_202612\\06_J23_Beyond_Traj\\reproducibility\\fig2_geometry_data.csv",
+  "source_sha256": "ebb4bc4d7c39be40032e0417271748f99d036dc98777e0980fceb4a86011142a",
+  "palette": "Okabe-Ito",
+  "formats": [
+    "pdf",
+    "svg",
+    "png"
+  ]
+}

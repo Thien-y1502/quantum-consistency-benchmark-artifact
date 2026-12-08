@@ -1,0 +1,28 @@
+{
+  "stem": "fig6",
+  "preset": "springer_snjnl",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T18:30:46.595228+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig6.pdf",
+      "sha256": "b1ca782ac50cb8f03d8c3d14697ba11541edf7ae84d417bec303d84aa914c055"
+    },
+    "svg": {
+      "file": "fig6.svg",
+      "sha256": "2bf68e038f2165bf4448818a873347351c26e3a97d643b7b384a944756a1e077"
+    },
+    "png": {
+      "file": "fig6.png",
+      "sha256": "0c8b06518a5848db635c5b93ec956384f0a7170db9cae36a740d15c9f4383b50"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "plot_data.csv",
+      "sha256": "9f472577bbca4ed5efd0c7f73f0aa91da8bcd934c42ed2a5eb56f92697a667a3"
+    }
+  ],
+  "notes": "Axis-by-axis physical failure anatomy across T2a, T2b, and T3."
+}

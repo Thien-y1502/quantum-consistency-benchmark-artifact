@@ -1,0 +1,186 @@
+\documentclass[tikz,border=5pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+\definecolor{oiBlue}{RGB}{0,114,178}
+\definecolor{oiSky}{RGB}{86,180,233}
+\definecolor{oiGreen}{RGB}{0,158,115}
+\definecolor{oiOrange}{RGB}{230,159,0}
+\definecolor{oiVerm}{RGB}{213,94,0}
+\definecolor{oiPurple}{RGB}{204,121,167}
+\definecolor{oiInk}{RGB}{26,31,44}
+\definecolor{oiSlate}{RGB}{82,96,117}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    >=Stealth,
+    line cap=round,
+    line join=round,
+    nodebox/.style={
+        draw=#1!75!black, line width=0.85pt, rounded corners=2.6pt,
+        fill=white, align=center, inner sep=4pt, minimum height=1.22cm
+    },
+    arrow/.style={-{Stealth[length=2.1mm,width=1.4mm]}, line width=0.95pt, color=#1},
+    pheader/.style={font=\bfseries\normalsize, text=oiInk}
+]
+
+% =================== PANEL (a): 5-Axis Protocol -> 3 Blind Spots (Zero Crossing Arrows!) ===================
+\node[pheader, anchor=west] at (-0.2, 6.20) {(a) Five-axis protocol and three blind spots (non-crossing flow)};
+
+% Column 1: Frozen Inputs
+\begin{scope}[on background layer]
+\draw[draw=oiSlate!60, fill=oiSlate!4!white, line width=0.85pt, rounded corners=3pt]
+    (-0.20, -1.75) rectangle (3.55, 5.70);
+\draw[draw=oiSky, fill=oiBlue!4!white, line width=0.85pt, rounded corners=3pt]
+    (4.15, -1.75) rectangle (9.35, 5.70);
+\draw[draw=oiVerm, fill=oiOrange!4!white, line width=0.85pt, rounded corners=3pt]
+    (10.05, -1.75) rectangle (14.85, 5.70);
+\end{scope}
+
+\node[font=\scriptsize\bfseries, text=oiInk, align=center] at (1.675, 5.30) {FROZEN INPUTS\\[-1pt](No Retraining)};
+\node[font=\scriptsize\bfseries, text=oiBlue] at (6.75, 5.40) {STANDARD-PROTOCOL AXES};
+\node[font=\scriptsize\bfseries, text=oiVerm] at (12.45, 5.40) {EXPOSED BLIND SPOTS};
+
+\node[nodebox=oiBlue, minimum width=3.20cm, minimum height=1.55cm] (in1) at (1.675, 3.85) {
+    \textbf{\textcolor{oiBlue}{Reference Dynamics}}\\[2pt]
+    {\scriptsize $\rho(\theta,t;\rho_0)$ across 6 tasks}\\
+    {\scriptsize HEOM, Lindblad, Lagos}
+};
+\node[nodebox=oiGreen, minimum width=3.20cm, minimum height=1.55cm] (in2) at (1.675, 1.85) {
+    \textbf{\textcolor{oiGreen}{Frozen Surrogates}}\\[2pt]
+    {\scriptsize $f_{m,\xi,t}(\rho_0;\theta)$}\\
+    {\scriptsize Matched test splits \& seeds}
+};
+\node[nodebox=oiOrange, dashed, fill=oiOrange!7!white, minimum width=3.20cm, minimum height=1.55cm] (in3) at (1.675, -0.25) {
+    \textbf{\textcolor{oiVerm}{Trivial Controls}}\\[2pt]
+    {\scriptsize Persistence $\rho(0)$}\\
+    {\scriptsize Terminal oracle $\rho(T)$}
+};
+
+% Column 2: 5 Standard Axes (top-to-bottom ordered to match zero-crossing horizontal targets!)
+\node[nodebox=oiInk, minimum width=4.75cm] (ax1) at (6.75, 4.45) {
+    \textbf{1.\ Trajectory Discrepancy $E$}\\[1pt]
+    {\scriptsize Trace-norm error $\mathcal{D}(\widehat{\rho},\rho)$}
+};
+\node[nodebox=oiInk, minimum width=4.75cm] (ax2) at (6.75, 3.00) {
+    \textbf{2.\ State Admissibility $I$}\\[1pt]
+    {\scriptsize $\widehat{\rho}\succeq 0$, $\mathrm{Tr}\widehat{\rho}=1$, $\|\widehat{r}\|_2\le 1$}
+};
+\node[nodebox=oiBlue, fill=oiBlue!6!white, minimum width=4.75cm] (ax3) at (6.75, 1.55) {
+    \textbf{\textcolor{oiBlue}{3.\ Mixture Linearity (Prop.\ 1)}}\\[1pt]
+    {\scriptsize $\max\mathcal{D}(f,L)\ge \delta_f/2$ ($77{,}184$ checks)}
+};
+\node[nodebox=oiPurple, fill=oiPurple!7!white, minimum width=4.75cm] (ax4) at (6.75, 0.10) {
+    \textbf{\textcolor{oiPurple!75!black}{4.\ Choi Positivity (Prop.\ 2)}}\\[1pt]
+    {\scriptsize $\inf_{P\succeq 0}\|J-P\|_1=\mathcal{N}(J)$ ($19{,}296$)}
+};
+\node[nodebox=oiGreen, fill=oiGreen!7!white, minimum width=4.75cm] (ax5) at (6.75, -1.08) {
+    \textbf{\textcolor{oiGreen}{5.\ Local-Frame Covariance}}\\[1pt]
+    {\scriptsize $e_g=\mathcal{D}(f_{g\theta}(\mathcal{U}_g\rho),\mathcal{U}_g f_\theta(\rho))$}
+};
+
+% Column 3: Aligned Blind Spots (zero crossing!)
+\node[nodebox=oiVerm, fill=oiOrange!8!white, minimum width=4.35cm] (bs3) at (12.45, 4.45) {
+    \textbf{\textcolor{oiVerm}{Blind Spot 3: Relaxation}}\\[1pt]
+    {\scriptsize Oracle: $F_{\mathrm{late}}=0.9996$, $S=0.00$}\\
+    {\scriptsize T4 control gap: $\rho_s=0.88$}
+};
+\node[nodebox=oiSlate, dashed, fill=oiSlate!6!white, minimum width=4.35cm] (neg) at (12.45, 3.00) {
+    \textbf{Honest Negative Boundary}\\[1pt]
+    {\scriptsize Invalid $I$ vs.\ OOD bath $\lambda$:}\\
+    {\scriptsize $\rho_s=-0.51$ (CI $[-0.84,0.00]$)}
+};
+\node[nodebox=oiBlue, fill=oiBlue!7!white, minimum width=4.35cm, minimum height=1.70cm] (bs1) at (12.45, 0.85) {
+    \textbf{\textcolor{oiBlue}{Blind Spot 1: Mixture \& CP}}\\[2pt]
+    {\scriptsize T2a unseen state: $\rho_s=0.97$}\\
+    {\scriptsize T2b rank flip: $\tau=0.21$ (Choi)}
+};
+\node[nodebox=oiGreen, fill=oiGreen!7!white, minimum width=4.35cm] (bs2) at (12.45, -1.08) {
+    \textbf{\textcolor{oiGreen}{Blind Spot 2: Broken Frame}}\\[1pt]
+    {\scriptsize T3 gauge shift: $\rho_s=0.91$}\\
+    {\scriptsize Rank reorder: $\tau=0.33$ ($3.3\times$ loss)}
+};
+
+% Clean non-crossing arrows between Column 1 -> Column 2
+\draw[arrow=oiInk] (in1.east) -- (in1.east -| ax1.west);
+\draw[arrow=oiInk] (in2.east) -- (in2.east -| ax3.west);
+\draw[arrow=oiInk] (in3.east) -- (in3.east -| ax4.west);
+
+% Clean non-crossing horizontal / orthogonal arrows between Column 2 -> Column 3
+\draw[arrow=oiVerm] (ax1.east) -- (bs3.west);
+\draw[arrow=oiSlate, dashed] (ax2.east) -- (neg.west);
+\draw[arrow=oiBlue] (ax3.east) -- (ax3.east -| bs1.west);
+\draw[arrow=oiPurple!80!black] (ax4.east) -- (ax4.east -| bs1.west);
+\draw[arrow=oiGreen] (ax5.east) -- (bs2.west);
+
+% =================== PANEL (b): Terminal-Oracle Paradox on T2b ===================
+\node[pheader, anchor=west] at (15.65, 6.20) {(b) Terminal-oracle paradox on T2b spin--boson};
+
+% Coordinate mapping inside Panel (b):
+% Origin at (16.45, 3.95) for S=0; x maps log10(1 - F_late) in [-4.8, 0.2] -> [16.45, 22.95] (scale 1.30 cm per decade)
+% y maps S in [-5.0, 1.4] -> [-1.45, 5.45] (scale 1.078 cm per unit S; S=0 is y=3.94)
+% Formula: X(log10_infid) = 16.45 + (log10_infid + 4.8)*1.30
+%          Y(S) = 3.94 + S*1.078
+\begin{scope}
+% Shaded zero-skill band S in [-0.35, 0.25] -> [3.56, 4.21]
+\fill[oiOrange!14!white] (16.45, 3.56) rectangle (22.95, 4.21);
+% Grid lines
+\foreach \lg/\lbl in {-4/$10^{-4}$,-3/$10^{-3}$,-2/$10^{-2}$,-1/$10^{-1}$,0/$10^{0}$} {
+    \pgfmathsetmacro{\xp}{16.45 + (\lg + 4.8)*1.30}
+    \draw[oiSlate!18, line width=0.45pt] (\xp, -1.45) -- (\xp, 5.45);
+    \draw[oiInk, line width=0.7pt] (\xp, -1.45) -- (\xp, -1.55) node[below=1pt, font=\scriptsize] {\lbl};
+}
+\foreach \sval in {-4,-3,-2,-1,0,1} {
+    \pgfmathsetmacro{\yp}{3.94 + \sval*1.078}
+    \draw[oiSlate!18, line width=0.45pt] (16.45, \yp) -- (22.95, \yp);
+    \draw[oiInk, line width=0.7pt] (16.45, \yp) -- (16.35, \yp) node[left=1pt, font=\scriptsize] {$\sval$};
+}
+% Axes
+\draw[oiInk, line width=0.85pt] (16.45, -1.45) -- (22.95, -1.45);
+\draw[oiInk, line width=0.85pt] (16.45, -1.45) -- (16.45, 5.45);
+
+% Dashed S=0 line
+\draw[dashed, color=oiVerm, line width=1.05pt] (16.45, 3.94) -- (22.95, 3.94);
+\node[font=\scriptsize\bfseries, text=oiVerm, anchor=north east] at (22.88, 3.88) {Zero transient skill ($S=0$)};
+
+% Plot data points from frozen plot_data.csv:
+% 1. CPTP-ME: log10(3.904e-5)=-4.408 -> X=16.96, S=0.975 -> Y=4.99
+% 2. GRU-AR: log10(6.557e-5)=-4.183 -> X=17.25, S=0.961 -> Y=4.98
+% 3. Markov: log10(1.956e-4)=-3.709 -> X=17.87, S=0.899 -> Y=4.91
+% 4. Oracle: log10(4.019e-4)=-3.396 -> X=18.28, S=0.000 -> Y=3.94
+% 5. Persistence: log10(0.5950)=-0.225 -> X=22.40, S=-4.394 -> Y=-0.80
+
+\fill[oiBlue] (16.96, 4.99) circle (2.8pt);
+\fill[oiGreen] ($(17.25,4.98)+(-2.5pt,-2.5pt)$) rectangle ++(5pt,5pt);
+\fill[oiSky] (17.87, 4.91) ++(0,3.2pt) -- ++(-2.8pt,-5pt) -- ++(5.6pt,0) -- cycle;
+\fill[oiVerm] (18.28, 3.94) ++(0,4.0pt) -- ++(-4.0pt,-4.0pt) -- ++(4.0pt,-4.0pt) -- ++(4.0pt,4.0pt) -- cycle;
+\node[font=\bfseries, text=oiSlate] at (22.40, -0.80) {$\times$};
+
+% Clean orthogonal callouts (--|) with zero overlap
+\draw[arrow=oiBlue] (18.60, 5.34) -| (16.96, 5.10);
+\node[font=\scriptsize\bfseries, text=oiBlue, anchor=west, fill=white, inner sep=1pt] at (18.62, 5.34) {CPTP-ME ($S=0.97$)};
+
+\draw[arrow=oiGreen] (18.60, 4.86) -| (17.25, 4.86);
+\node[font=\scriptsize, text=oiGreen, anchor=west, fill=white, inner sep=1pt] at (18.62, 4.86) {GRU-AR ($S=0.96$)};
+
+\draw[arrow=oiSky!85!black] (18.60, 4.38) -| (17.87, 4.80);
+\node[font=\scriptsize, text=oiBlue!75!black, anchor=west, fill=white, inner sep=1pt] at (18.62, 4.38) {Markov ($S=0.90$)};
+
+\draw[arrow=oiVerm] (19.05, 2.75) -| (18.28, 3.80);
+\node[font=\scriptsize\bfseries, text=oiVerm, align=left, anchor=west, fill=white, inner sep=1.5pt] at (19.08, 2.75)
+    {Terminal oracle\\($F_{\mathrm{late}}=0.9996$, $S=0.00$)};
+
+\node[font=\scriptsize, text=oiSlate, anchor=east] at (22.20, -0.80) {Persistence ($S=-4.39$)};
+
+% Axis titles
+\node[font=\footnotesize, text=oiInk, anchor=north] at (19.70, -1.92)
+    {Late-time infidelity $1 - F_{\mathrm{late}}$ (log scale)};
+\node[font=\footnotesize, text=oiInk, rotate=90, anchor=south] at (15.72, 2.00)
+    {Transient skill $S$ (larger is better)};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

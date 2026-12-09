@@ -1,13 +1,25 @@
 {
+
   "figure_id": "fig6",
+
   "title": "Axis-by-axis physical failure breakdown across frozen tasks",
+
   "research_question": "RQ1 / RQ2 (Multi-Axis Blind Spot Diagnostics)",
-  "source_csv": "D:\\AI_WORK\\Fix_paper\\Q1_UPGRADE_202612\\06_J23_Beyond_Traj\\reproducibility\\fig6_axis_breakdown_data.csv",
+
+  "source_csv": "<LOCAL_PATH_SCRUBBED>",
+
   "source_sha256": "9f472577bbca4ed5efd0c7f73f0aa91da8bcd934c42ed2a5eb56f92697a667a3",
+
   "palette": "Okabe-Ito",
+
   "formats": [
+
     "pdf",
+
     "svg",
+
     "png"
+
   ]
+
 }

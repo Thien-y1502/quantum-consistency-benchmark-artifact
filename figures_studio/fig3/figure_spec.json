@@ -1,13 +1,25 @@
 {
+
   "figure_id": "fig3",
+
   "title": "Model ranking reversals and consistency-weight sensitivity",
+
   "research_question": "RQ1 (Model Selection Sensitivity Across 5 Tasks)",
-  "source_csv": "D:\\AI_WORK\\Fix_paper\\Q1_UPGRADE_202612\\06_J23_Beyond_Traj\\reproducibility\\fig3_rankings_data.csv",
+
+  "source_csv": "<LOCAL_PATH_SCRUBBED>",
+
   "source_sha256": "8ffd3ae8c37cd30c858fa3e8818d122095a3f3b3c16c03c0baf9be6b61a21727",
+
   "palette": "Okabe-Ito",
+
   "formats": [
+
     "pdf",
+
     "svg",
+
     "png"
+
   ]
+
 }

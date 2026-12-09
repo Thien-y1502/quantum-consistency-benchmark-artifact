@@ -1,8 +1,8 @@
-# Beyond Trajectory Accuracy: Physical Consistency Auditing for Open Quantum Dynamics Surrogates
+# Beyond Trajectory Accuracy: Consistency-Aware Evaluation of Learned Quantum Dynamics Surrogates
 
 **Public Reproducibility Code, Benchmark Data, and Publication Figure Artifact (`v1.0.0`)**
 
-Reproducibility artifact for five-axis physical consistency benchmarking of open quantum dynamics neural surrogates across HEOM, Lindblad, and gauge-ring benchmarks.
+Reproducibility code, benchmark data, and vector figures for consistency-aware evaluation of learned quantum dynamics surrogates.
 
 ## Repository Structure
 

@@ -1,6 +1,6 @@
 {
-  "title": "Beyond Trajectory Accuracy: Physical Consistency Auditing for Open Quantum Dynamics Surrogates: Reproducibility Code, Benchmark Data, and Vector Figures (v1.0.0)",
-  "description": "Reproducibility artifact for five-axis physical consistency benchmarking of open quantum dynamics neural surrogates across HEOM, Lindblad, and gauge-ring benchmarks.",
+  "title": "Beyond Trajectory Accuracy: Consistency-Aware Evaluation of Learned Quantum Dynamics Surrogates: Reproducibility Code, Benchmark Data, and Vector Figures (v1.0.0)",
+  "description": "Reproducibility code, benchmark data, and vector figures for consistency-aware evaluation of learned quantum dynamics surrogates.",
   "upload_type": "software",
   "access_right": "open",
   "license": "MIT",

@@ -1,4 +1,4 @@
-\documentclass[tikz,border=5pt]{standalone}
+\documentclass[tikz,border=4pt]{standalone}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
@@ -20,114 +20,121 @@
     line cap=round,
     line join=round,
     nodebox/.style={
-        draw=#1!75!black, line width=0.85pt, rounded corners=2.6pt,
-        fill=white, align=center, inner sep=4.5pt
+        draw=#1!75!black, line width=0.8pt, rounded corners=2.4pt,
+        fill=white, align=center, inner sep=4pt
     },
-    arrow/.style={-{Stealth[length=2.1mm,width=1.4mm]}, line width=0.95pt, color=#1},
-    pheader/.style={font=\bfseries\normalsize, text=oiInk}
+    arrow/.style={-{Stealth[length=2.0mm,width=1.3mm]}, line width=0.9pt, color=#1},
+    pheader/.style={font=\bfseries\small, text=oiInk}
 ]
 
 % =================== PANEL (a): Local-Frame Covariance Commuting Diagram ===================
-\node[pheader, anchor=west] at (-0.2, 5.45) {(a) Local-frame covariance commuting test (Axis 5)};
+\node[pheader, anchor=west] at (0.0, 5.40) {(a) Local-frame covariance commuting test (Axis 5)};
 
-\node[nodebox=oiSlate, fill=oiSlate!5!white, minimum width=3.10cm, minimum height=1.25cm] (cin) at (1.50, 4.10) {
+\node[nodebox=oiSlate, fill=oiSlate!5!white, minimum width=3.10cm, minimum height=1.15cm] (cin) at (1.70, 4.15) {
     \textbf{Canonical Input}\\[1pt]
     {\scriptsize $(\rho,\;\theta)$}
 };
-\node[nodebox=oiBlue, fill=oiBlue!6!white, minimum width=3.20cm, minimum height=1.25cm] (cout) at (7.40, 4.10) {
+\node[nodebox=oiBlue, fill=oiBlue!6!white, minimum width=3.20cm, minimum height=1.15cm] (cout) at (7.80, 4.15) {
     \textbf{\textcolor{oiBlue}{Canonical Output}}\\[1pt]
     {\scriptsize $f_{m,\xi,t}(\rho;\theta)$}
 };
-\node[nodebox=oiGreen, fill=oiGreen!6!white, minimum width=3.10cm, minimum height=1.25cm] (rin) at (1.50, 1.25) {
+\node[nodebox=oiGreen, fill=oiGreen!6!white, minimum width=3.10cm, minimum height=1.15cm] (rin) at (1.70, 1.35) {
     \textbf{\textcolor{oiGreen}{Rotated Frame}}\\[1pt]
     {\scriptsize $(\mathcal{U}_g\rho,\;g\theta)$}
 };
-\node[nodebox=oiVerm, fill=oiOrange!7!white, minimum width=3.20cm, minimum height=1.25cm] (rout) at (7.40, 1.25) {
+\node[nodebox=oiVerm, fill=oiOrange!7!white, minimum width=3.20cm, minimum height=1.15cm] (rout) at (7.80, 1.35) {
     \textbf{\textcolor{oiVerm}{Frame-Evaluated}}\\[1pt]
     {\scriptsize $f_{m,\xi,t}(\mathcal{U}_g\rho;g\theta)$}
 };
 
-\draw[arrow=oiBlue] (cin.east) -- node[above=2pt, font=\scriptsize, text=oiBlue] {Surrogate $f_{\theta,t}$} (cout.west);
-\draw[arrow=oiGreen] (cin.south) -- node[left=3pt, font=\scriptsize, text=oiGreen, align=right] {$\mathcal{U}_g(\cdot)$\\$=\!V_g\cdot V_g^\dagger$} (rin.north);
-\draw[arrow=oiVerm] (rin.east) -- node[below=2pt, font=\scriptsize, text=oiVerm] {Surrogate $f_{g\theta,t}$} (rout.west);
-\draw[arrow=oiBlue, dashed] (cout.south) -- node[right=3pt, font=\scriptsize, text=oiBlue] {Transform $\mathcal{U}_g$} (rout.north);
+\draw[arrow=oiBlue] (cin.east) -- node[above=2pt, font=\scriptsize, text=oiBlue] {Path 1: Surrogate $f_{\theta,t}$} (cout.west);
+\draw[arrow=oiGreen] (cin.south) -- node[left=3pt, font=\scriptsize, text=oiGreen, align=right] {Path 2:\\$\mathcal{U}_g(\cdot)=V_g\cdot V_g^\dagger$} (rin.north);
+\draw[arrow=oiVerm] (rin.east) -- node[below=2pt, font=\scriptsize, text=oiVerm] {Path 2: Surrogate $f_{g\theta,t}$} (rout.west);
+\draw[arrow=oiBlue, dashed] (cout.south) -- node[right=3pt, font=\scriptsize, text=oiBlue] {Path 1: $\mathcal{U}_g$} (rout.north);
 
-\node[nodebox=oiVerm, minimum width=2.85cm, minimum height=0.95cm] (edef) at (4.45, 2.68) {
+\node[nodebox=oiVerm, minimum width=2.95cm, minimum height=0.90cm] (edef) at (4.75, 2.75) {
     \textbf{\textcolor{oiVerm}{Equivariance Defect}}\\[1pt]
     {\scriptsize $e_g=\mathcal{D}(\mathrm{Path\ 1},\,\mathrm{Path\ 2})$}
 };
 
-\node[nodebox=oiSlate, fill=oiSlate!4!white, minimum width=8.85cm, minimum height=1.25cm] (t3res) at (4.45, -0.55) {
-    \textbf{Frozen T3 Gauge-Ring Outcome (16 model--seed records)}\\[2pt]
-    {\scriptsize GQIN: $e_{\max}=5.2\times 10^{-15}$ ($\Delta E=+3\times 10^{-9}$) \quad|\quad QIN-noneq: $e_{\max}=0.574$ ($\Delta E=+0.127$)}\\
-    {\scriptsize MPNN: $e_{\max}=3.624$ ($\Delta E=+0.277$, $0.171$ invalid states)}
+% Summary box neatly to the right of Panel (a) commuting square (strictly aligned & bounded!)
+\node[nodebox=oiSlate, fill=oiSlate!4!white, text width=5.65cm, align=left, minimum height=3.95cm] (t3res) at (13.35, 2.75) {
+    \textbf{T3 Gauge-Ring Outcome}\\[-1pt]
+    {\scriptsize (16 model--seed records)}\\[6pt]
+    {\scriptsize \textbf{\textcolor{oiBlue}{GQIN:}} $e_{\max}=5.2\times 10^{-15}$}\\
+    {\scriptsize \quad ($\Delta E=+3\times 10^{-9}$)}\\[5pt]
+    {\scriptsize \textbf{\textcolor{oiPurple!75!black}{QIN-noneq:}} $e_{\max}=0.574$}\\
+    {\scriptsize \quad ($\Delta E=+0.127$)}\\[5pt]
+    {\scriptsize \textbf{\textcolor{oiVerm}{MPNN:}} $e_{\max}=3.624$}\\
+    {\scriptsize \quad ($\Delta E=+0.277$, $0.171$ invalid)}
 };
 
-% =================== PANEL (b): Choi Cone & Mixture Linearity ===================
-\node[pheader, anchor=west] at (10.10, 5.45) {(b) Tomographic Choi cone (Prop.\ 2) vs.\ mixture linearity (Prop.\ 1)};
+% =================== PANEL (b): Choi Cone & Mixture Linearity (stacked cleanly below) ===================
+\node[pheader, anchor=west] at (0.0, 0.05) {(b) Tomographic Choi cone (Prop.\ 2) vs.\ mixture linearity (Prop.\ 1)};
 
-\node[nodebox=oiSlate, fill=oiSlate!5!white, minimum width=3.15cm, minimum height=1.18cm] (tom1) at (11.80, 4.15) {
+\node[nodebox=oiSlate, fill=oiSlate!5!white, minimum width=3.90cm, minimum height=1.08cm] (tom1) at (2.15, -1.05) {
     \textbf{4 Tomographic Inputs}\\[1pt]
     {\scriptsize $\rho_0,\rho_1,\rho_+,\rho_{+i}$}
 };
-\node[nodebox=oiBlue, fill=oiBlue!6!white, minimum width=3.15cm, minimum height=1.18cm] (tom2) at (15.80, 4.15) {
+\node[nodebox=oiBlue, fill=oiBlue!6!white, minimum width=4.05cm, minimum height=1.08cm] (tom2) at (8.15, -1.05) {
     \textbf{\textcolor{oiBlue}{Linear Extension}}\\[1pt]
     {\scriptsize $\Phi_t(E_{ij})$ from images}
 };
-\node[nodebox=oiPurple, fill=oiPurple!8!white, minimum width=3.15cm, minimum height=1.18cm] (tom3) at (19.80, 4.15) {
+\node[nodebox=oiPurple, fill=oiPurple!8!white, minimum width=3.95cm, minimum height=1.08cm] (tom3) at (14.20, -1.05) {
     \textbf{\textcolor{oiPurple!75!black}{Choi Operator}}\\[1pt]
     {\scriptsize $J(\Phi_t)=J_+ - J_-$}
 };
 \draw[arrow=oiInk] (tom1.east) -- (tom2.west);
 \draw[arrow=oiBlue] (tom2.east) -- (tom3.west);
 
-% Bottom-left: Choi Operator Space (with HORIZONTAL CPTP slice!)
-\begin{scope}[on background layer]
-\draw[draw=oiPurple, fill=oiPurple!3!white, line width=0.85pt, rounded corners=3pt]
-    (10.22, -1.18) rectangle (15.55, 3.10);
-\draw[draw=oiBlue, fill=oiBlue!3!white, line width=0.85pt, rounded corners=3pt]
-    (15.95, -1.18) rectangle (21.40, 3.10);
-\end{scope}
+% Left container: Choi Operator Space
+\node[font=\scriptsize\bfseries, text=oiPurple!75!black] (choihdr) at (3.95, -2.35) {Choi Operator Space (Prop.\ 2)};
 
-\node[font=\scriptsize\bfseries, text=oiPurple!75!black] at (12.88, 2.82) {Choi Operator Space (Prop.\ 2)};
+% CP Cone
+\filldraw[draw=oiGreen, fill=oiGreen!10!white, line width=1.0pt]
+    (2.35, -5.25) -- (6.35, -5.25) -- (4.35, -2.85) -- cycle;
+\node[font=\scriptsize\bfseries, text=oiGreen, align=center] at (4.35, -3.95) {CP Cone\\[-1pt]$\{P\succeq 0\}$};
 
-% CP Cone polygon (wide symmetric base so horizontal CPTP slice & text fit cleanly inside)
-\filldraw[draw=oiGreen, fill=oiGreen!10!white, line width=1.05pt]
-    (11.90, -0.35) -- (15.30, -0.35) -- (13.60, 2.25) -- cycle;
-\node[font=\scriptsize\bfseries, text=oiGreen, align=center] at (13.60, 1.02) {CP Cone\\[-1pt]$\{P\succeq 0\}$};
+\draw[dashed, color=oiBlue, line width=1.2pt] (2.78, -4.72) -- (5.92, -4.72);
+\node[font=\scriptsize, text=oiBlue, anchor=north] at (4.35, -4.78) {CPTP ($\mathrm{Tr}_{\mathrm{out}}P=I$)};
 
-% HORIZONTAL CPTP slice inside cone (zero slanted text!)
-\draw[dashed, color=oiBlue, line width=1.25pt] (12.22, 0.25) -- (14.98, 0.25);
-\node[font=\scriptsize, text=oiBlue, anchor=north] at (13.60, 0.18) {CPTP ($\mathrm{Tr}_{\mathrm{out}}P=I$)};
+\fill[oiVerm] (1.35, -3.50) circle (2.5pt);
+\fill[oiGreen] (3.81, -3.50) circle (2.3pt);
+\draw[dotted, color=oiVerm, line width=1.15pt] (1.35, -3.50) -- (3.81, -3.50);
+\node[font=\scriptsize, text=oiVerm, align=center, anchor=south] at (1.95, -3.38)
+    {$J=J_+-J_-$\\[-1pt]{\tiny (Free-lin.: $\mathcal{N}=0.202$)}};
+\node[font=\scriptsize\bfseries, text=oiGreen, anchor=west] at (3.88, -3.50) {$J_+$};
+\node[font=\scriptsize, text=oiVerm, anchor=north] at (2.58, -3.56) {$\|J_-\|_1$};
 
-% Point J outside cone projecting cleanly onto J_+ on cone edge
-\fill[oiVerm] (11.15, 1.55) circle (2.6pt);
-\fill[oiGreen] (13.14, 1.55) circle (2.4pt);
-\draw[dotted, color=oiVerm, line width=1.2pt] (11.15, 1.55) -- (13.14, 1.55);
-\node[font=\scriptsize, text=oiVerm, align=center, anchor=south] at (11.65, 1.70)
-    {$J=J_+-J_-$\\[-1pt]{\tiny (Free-linear: $\mathcal{N}=0.202$)}};
-\node[font=\scriptsize\bfseries, text=oiGreen, anchor=west] at (13.20, 1.55) {$J_+$};
-\node[font=\scriptsize, text=oiVerm, anchor=north] at (12.14, 1.48) {$\|J_-\|_1$};
+\node[font=\scriptsize, text=oiSlate, align=center] (choift) at (3.95, -6.10)
+    {$\inf_{P\succeq 0}\|J-P\|_1=\mathcal{N}(J)$\\[4pt]
+    ($19{,}296$ checks, $0$ violations)};
 
-\node[font=\scriptsize, text=oiSlate, align=center] at (12.88, -0.80)
-    {$\inf_{P\succeq 0}\|J-P\|_1=\mathcal{N}(J)$\\[-1pt]($19{,}296$ checks, $0$ violations)};
+% Right container: Mixture-Linearity Test
+\node[font=\scriptsize\bfseries, text=oiBlue] (linhdr) at (12.25, -2.35) {Mixture-Linearity Test (Prop.\ 1)};
 
-% Bottom-right: Mixture-Linearity Test (Prop. 1)
-\node[font=\scriptsize\bfseries, text=oiBlue] at (18.67, 2.82) {Mixture-Linearity Test (Prop.\ 1)};
-
-\node[nodebox=oiBlue, minimum width=4.90cm, minimum height=0.95cm] at (18.67, 2.02) {
+\node[nodebox=oiBlue, text width=6.65cm, minimum height=1.00cm] (m1) at (12.25, -3.20) {
     \textbf{\textcolor{oiBlue}{Mixture $\rho_p=p\rho_1+(1-p)\rho_2$}}\\[1pt]
     {\scriptsize $\delta_f=\mathcal{D}(f(\rho_p),\,pf(\rho_1)+(1-p)f(\rho_2))$}
 };
-\node[nodebox=oiOrange, fill=oiOrange!8!white, minimum width=4.90cm, minimum height=0.95cm] at (18.67, 0.72) {
+\node[nodebox=oiOrange, fill=oiOrange!8!white, text width=6.65cm, minimum height=1.00cm] (m2) at (12.25, -4.60) {
     \textbf{\textcolor{oiVerm}{Certified Linear Lower Bound}}\\[1pt]
     {\scriptsize $\max_{\rho\in\{\rho_1,\rho_2,\rho_p\}}\mathcal{D}(f(\rho),L(\rho))\ge \delta_f/2$}
 };
-\node[nodebox=oiSlate, minimum width=4.90cm, minimum height=1.02cm] at (18.67, -0.56) {
-    \textbf{Why Both Axes Are Required}\\[1pt]
-    {\tiny Banchi-RNN: $I=0$ yet $\delta_{\max}=0.268$}\\
-    {\tiny Free-linear: $\delta_{\max}=3.2\times 10^{-7}$ yet $\mathcal{N}=0.202$}
+\node[nodebox=oiSlate, text width=6.65cm, minimum height=1.08cm] (m3) at (12.25, -6.05) {
+    \textbf{Why Both Axes Are Required}\\[1.5pt]
+    {\scriptsize Banchi-RNN: $I=0$ yet $\delta_{\max}=0.268$}\\
+    {\scriptsize Free-linear: $\delta_{\max}=3.2\times 10^{-7}$ yet $\mathcal{N}=0.202$}
 };
+
+\coordinate (c_tl) at (0.85,-2.75);
+\coordinate (c_br) at (6.75,-5.35);
+\begin{scope}[on background layer]
+\node[draw=oiPurple, fill=oiPurple!3!white, line width=0.85pt, rounded corners=3pt,
+      fit=(choihdr)(choift)(c_tl)(c_br), inner sep=7pt] (boxchoi) {};
+\node[draw=oiBlue, fill=oiBlue!3!white, line width=0.85pt, rounded corners=3pt,
+      fit=(linhdr)(m1)(m2)(m3), inner sep=7pt] (boxlin) {};
+\end{scope}
 
 \end{tikzpicture}
 \end{document}

@@ -48,9 +48,9 @@
 };
 
 \draw[arrow=oiBlue] (cin.east) -- node[above=2pt, font=\scriptsize, text=oiBlue] {Surrogate $f_{\theta,t}$} (cout.west);
-\draw[arrow=oiGreen] (cin.south) -- node[fill=white, inner sep=2pt, font=\scriptsize, text=oiGreen] {$\mathcal{U}_g(\cdot)=V_g\cdot V_g^\dagger$} (rin.north);
+\draw[arrow=oiGreen] (cin.south) -- node[left=3pt, font=\scriptsize, text=oiGreen, align=right] {$\mathcal{U}_g(\cdot)$\\$=\!V_g\cdot V_g^\dagger$} (rin.north);
 \draw[arrow=oiVerm] (rin.east) -- node[below=2pt, font=\scriptsize, text=oiVerm] {Surrogate $f_{g\theta,t}$} (rout.west);
-\draw[arrow=oiBlue, dashed] (cout.south) -- node[fill=white, inner sep=2pt, font=\scriptsize, text=oiBlue] {Transform $\mathcal{U}_g$} (rout.north);
+\draw[arrow=oiBlue, dashed] (cout.south) -- node[right=3pt, font=\scriptsize, text=oiBlue] {Transform $\mathcal{U}_g$} (rout.north);
 
 \node[nodebox=oiVerm, minimum width=2.85cm, minimum height=0.95cm] (edef) at (4.45, 2.68) {
     \textbf{\textcolor{oiVerm}{Equivariance Defect}}\\[1pt]

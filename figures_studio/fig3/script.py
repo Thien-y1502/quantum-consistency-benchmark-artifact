@@ -8,7 +8,7 @@ PAPER_DIR = HERE.parents[1]
 STUDIO_V2 = PAPER_DIR.parent / "_SHARED_Q1_STUDIO_V2"
 sys.path.insert(0, str(STUDIO_V2))
 
-from q1_figure_kit import OI, apply_style, export_figure, style_axes  # noqa: E402
+from q1_figure_kit import OI, apply_style, export_figure, place_top_legend, style_axes  # noqa: E402
 
 
 def tidy(s: str) -> str:
@@ -46,9 +46,9 @@ def main() -> None:
     t3 = df[df["panel"] == "T3_ranking"]
     sens = df[df["panel"] == "weight_sensitivity"]
 
-    fig, axes = plt.subplots(1, 3, figsize=(12.2, 4.10),
+    fig, axes = plt.subplots(1, 3, figsize=(12.2, 4.25),
                              gridspec_kw={"width_ratios": [1.22, 1.15, 0.96], "wspace": 0.30})
-    fig.subplots_adjust(left=0.04, right=0.98, top=0.84, bottom=0.14)
+    fig.subplots_adjust(left=0.04, right=0.98, top=0.76, bottom=0.14)
 
     plot_slope(
         axes[0], t2b, "(a) T2b spin-boson ($w=1$)",
@@ -86,7 +86,7 @@ def main() -> None:
     axes[2].set_xlabel(r"Consistency penalty weight $w$")
     axes[2].set_ylabel(r"Kendall rank agreement $\tau$ (95% CI)")
     axes[2].set_title("(c) Weight sensitivity (5 tasks)", loc="left")
-    axes[2].legend(loc="center right", frameon=True)
+    place_top_legend(fig, ncol=5, y=0.88, top_margin=0.77, fontsize=9.0)
 
     export_figure(
         fig, HERE, "fig3",

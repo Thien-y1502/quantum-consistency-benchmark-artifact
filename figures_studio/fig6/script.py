@@ -9,7 +9,7 @@ PAPER_DIR = HERE.parents[1]
 STUDIO_V2 = PAPER_DIR.parent / "_SHARED_Q1_STUDIO_V2"
 sys.path.insert(0, str(STUDIO_V2))
 
-from q1_figure_kit import OI, apply_style, export_figure, ortho_callout, style_axes  # noqa: E402
+from q1_figure_kit import OI, apply_style, export_figure, ortho_callout, place_top_legend, style_axes  # noqa: E402
 
 
 def tidy(s: str) -> str:
@@ -20,8 +20,8 @@ def tidy(s: str) -> str:
 def main() -> None:
     apply_style("springer_snjnl", base_font=9.8, title_font=10.3, tick_font=9.0, legend_font=8.6)
     df = pd.read_csv(HERE / "plot_data.csv")
-    fig, axes = plt.subplots(1, 3, figsize=(12.2, 4.05))
-    fig.subplots_adjust(wspace=0.28, bottom=0.22, top=0.88, left=0.06, right=0.98)
+    fig, axes = plt.subplots(1, 3, figsize=(12.2, 4.35))
+    fig.subplots_adjust(wspace=0.28, bottom=0.20, top=0.73, left=0.06, right=0.98)
 
     # Panel (a): T2a
     style_axes(axes[0], grid=None)
@@ -39,7 +39,6 @@ def main() -> None:
     axes[0].set_ylim(0, 0.62)
     ortho_callout(axes[0], "$I=0$ yet\n" + r"$\delta_{\max}=0.27$", xy=(2.0, 0.268), xytext=(1.55, 0.43),
                   color=OI["blue"], mode="vh", fontsize=8.8)
-    axes[0].legend(loc="upper left", frameon=True)
 
     # Panel (b): T2b
     style_axes(axes[1], grid=None)
@@ -53,12 +52,11 @@ def main() -> None:
     axes[1].set_xticklabels([tidy(m) for m in t2b.index], rotation=15, ha="right")
     axes[1].set_ylabel("Error / Choi negativity")
     axes[1].set_title("(b) T2b: low ID error hides CP violation", loc="left")
-    axes[1].set_ylim(0, 0.285)
+    axes[1].set_ylim(0, 0.365)
     ortho_callout(axes[1], "Lowest ID TD (0.0028)\nbut Choi=0.202, OOD +0.009",
-                  xy=(1 + w, 0.202), xytext=(2.10, 0.248), color=OI["purple"], mode="hv", fontsize=8.6)
+                  xy=(1 + w, 0.202), xytext=(0.40, 0.255), color=OI["purple"], mode="hv", fontsize=8.6)
     for idx_na in (2, 3):
         axes[1].text(idx_na + w, 0.006, "N/A", ha="center", va="bottom", fontsize=8.6, color=OI["grey"])
-    axes[1].legend(loc="center right", bbox_to_anchor=(1.0, 0.45), frameon=True)
 
     # Panel (c): T3
     style_axes(axes[2], grid=None)
@@ -76,7 +74,7 @@ def main() -> None:
     ortho_callout(axes[2], "Canonical tie (0.055)\n" + r"$\to 3.3\times$ loss ($e_{\max}=0.57$)",
                   xy=(1 + w3 / 2, 0.182), xytext=(1.35, 0.295), color=OI["vermilion"], mode="vh", fontsize=8.6)
     axes[2].text(3.65, 0.372, r"$e_{\max}=3.62$", ha="center", fontsize=8.6, color=OI["vermilion"])
-    axes[2].legend(loc="upper left", frameon=True)
+    place_top_legend(fig, ncol=4, y=0.83, top_margin=0.74, fontsize=8.6)
 
     export_figure(
         fig, HERE, "fig6",

@@ -32,8 +32,8 @@ def main() -> None:
         ("T2b", "(d) T2b: bath-coupling OOD (negative)", "In-dist. invalid fraction", "Coupling-shift excess error", "T2b_rq2_invalid_vs_ood_excess", "upper right", "lower left"),
     ]
 
-    fig, axes = plt.subplots(2, 2, figsize=(10.2, 7.2))
-    fig.subplots_adjust(wspace=0.25, hspace=0.31, left=0.09, right=0.98, top=0.94, bottom=0.09)
+    fig, axes = plt.subplots(2, 2, figsize=(10.4, 8.8))
+    fig.subplots_adjust(wspace=0.25, hspace=0.62, left=0.09, right=0.98, top=0.90, bottom=0.08)
 
     for ax, (task, title, xlab, ylab, key, box_loc, leg_loc) in zip(axes.flat, panels):
         style_axes(ax)
@@ -47,7 +47,7 @@ def main() -> None:
 
         rho, lo, hi, n = res[key]
         ax.axhline(0.0, color=OI["grey"], lw=0.9, ls=":", zorder=1)
-        ax.set_title(title, loc="left")
+        ax.set_title(title, loc="left", pad=48 if len(models) > 4 else (38 if len(models) > 2 else 26))
         ax.set_xlabel(xlab)
         ax.set_ylabel(ylab)
 
@@ -66,7 +66,15 @@ def main() -> None:
             ax.text(0.97, 0.96, txt, transform=ax.transAxes, va="top", ha="right", fontsize=8.8,
                     bbox=dict(boxstyle="round,pad=0.30", fc="white", ec="#CBD2D9", alpha=0.95), zorder=5)
 
-        ax.legend(loc=leg_loc, frameon=True, ncol=2 if len(models) > 4 else 1)
+        ax.legend(
+            loc="lower center",
+            bbox_to_anchor=(0.5, 1.01),
+            frameon=True,
+            ncol=min(len(models), 3) if len(models) > 4 else min(len(models), 2),
+            fontsize=8.6,
+            columnspacing=0.8,
+            handletextpad=0.3,
+        )
 
     export_figure(
         fig, HERE, "fig4",

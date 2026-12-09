@@ -6,11 +6,8 @@
   "license": "MIT",
   "version": "1.0.0",
   "keywords": [
-    "open-quantum-systems",
-    "quantum-machine-learning",
-    "physical-consistency",
-    "choi-positivity",
-    "reproducibility"
+    "reproducibility",
+    "scientific-computing"
   ],
   "creators": [
     {

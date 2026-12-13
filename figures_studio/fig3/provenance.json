@@ -2,20 +2,20 @@
   "stem": "fig3",
   "preset": "springer_snjnl",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-09T05:35:43.919830+00:00",
+  "generated_utc": "2026-12-13T09:37:53.439334+00:00",
   "dpi_png": 600,
   "outputs": {
     "pdf": {
       "file": "fig3.pdf",
-      "sha256": "36dffb2546fcd1cfaea48d4db82ea5dd5b1e8b1714dfdcd88348fe39b860597f"
+      "sha256": "31a569ca0702e18bc4ecd0f834b19812b996a1213e0ed42aae322c243232ef3f"
     },
     "svg": {
       "file": "fig3.svg",
-      "sha256": "39ea6b0cb5e5992efc212947fad6eec9f2f472bdab02e3920d0c7f26f339015c"
+      "sha256": "71a8f748d295892ecad1396e13979797d31215ad16a845aa6045d9fe85c4e2fc"
     },
     "png": {
       "file": "fig3.png",
-      "sha256": "569ff526a1ba393bb5f51e27ff1b11cfdad785c72393354edea6303a9c13e721"
+      "sha256": "6643456d0f60b47fd2071a36e179240034339951239b78f899d736def45657e4"
     }
   },
   "source_csvs": [
@@ -24,5 +24,5 @@
       "sha256": "8ffd3ae8c37cd30c858fa3e8818d122095a3f3b3c16c03c0baf9be6b61a21727"
     }
   ],
-  "notes": "Model ranking reversals on T2b and T3 and weight sensitivity across five tasks."
+  "notes": "V3 print-size calibrated (sn-jnl) model ranking reversals on T2b and T3 and weight sensitivity."
 }

@@ -2,20 +2,20 @@
   "stem": "fig5",
   "preset": "springer_snjnl",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-09T05:35:54.379972+00:00",
+  "generated_utc": "2026-12-13T14:30:25.241260+00:00",
   "dpi_png": 600,
   "outputs": {
     "pdf": {
       "file": "fig5.pdf",
-      "sha256": "a712ce8fdc2c48f595a246cab881f454f20997c673fc23c99d7119b21f3848a1"
+      "sha256": "f87b2cfb46da4436e9534da960ab353bd724c52b1345177bd1dfdde1a3b29489"
     },
     "svg": {
       "file": "fig5.svg",
-      "sha256": "b70cdfbba690b5cb4d407bf9b340e7083d5d2b355a0c597659ea3ab1cc34ab7d"
+      "sha256": "4e9673c6187a0e526f366179afd06be00d2270a5575ba68dc9f7c1e8616b2b7c"
     },
     "png": {
       "file": "fig5.png",
-      "sha256": "6a9fc966d5bff9f7d5ee2aa14ce79e5c247580e3f79771a5dacd9e0df79a31de"
+      "sha256": "63d50999ee7824684a9bdc49caaf66b1ac29b54acdc596f3afafb71e5429b42c"
     }
   },
   "source_csvs": [
@@ -24,5 +24,5 @@
       "sha256": "a383291ad32bba817c1ad6ed2a2859bd8fc3f68619251e764c2d9f25aab4d102"
     }
   ],
-  "notes": "Mean state fidelity vs transient skill across T2b, T1-spin, and T1-device tasks."
+  "notes": "V3 print-size calibrated (sn-jnl) mean state fidelity vs transient skill across T2b, T1-spin, and T1-device."
 }

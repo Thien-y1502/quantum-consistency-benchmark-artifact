@@ -21,38 +21,39 @@ def plot_slope(ax, sub: pd.DataFrame, title: str, highlight_colors: dict, tau_st
     for _, r in sub.iterrows():
         m = str(r["model_or_w"])
         c = highlight_colors.get(m, OI["grey"])
-        lw = 2.1 if m in highlight_colors else 1.15
+        lw = 2.0 if m in highlight_colors else 1.1
         zo = 4 if m in highlight_colors else 2
         r0, r1 = int(r["rank_td"]), int(r["rank_composite"])
-        ax.plot([0, 1], [r0, r1], color=c, lw=lw, marker="o", ms=5.0, zorder=zo)
-        ax.text(-0.07, r0, f"{r0}. {tidy(m)}", va="center", ha="right", fontsize=8.8, color=c)
-        ax.text(1.07, r1, f"{r1}. {tidy(m)}", va="center", ha="left", fontsize=8.8, color=c)
+        ax.plot([0, 1], [r0, r1], color=c, lw=lw, marker="o", ms=4.8, zorder=zo)
+        ax.text(-0.08, r0, f"{r0}. {tidy(m)}", va="center", ha="right", fontsize=8.8, color=c)
+        ax.text(1.08, r1, f"{r1}. {tidy(m)}", va="center", ha="left", fontsize=8.8, color=c)
     n = len(sub)
-    ax.set_xlim(-1.18, 2.18)
+    ax.set_xlim(-1.42, 2.42)
     ax.set_ylim(n + 0.65, 0.35)
     ax.set_xticks([0, 1])
-    ax.set_xticklabels(["TD-only", "TD + consistency"])
+    ax.set_xticklabels(["TD-only", "TD +\ncons."])
     ax.set_yticks([])
     for sp in ("left", "right", "top", "bottom"):
         ax.spines[sp].set_visible(False)
     ax.axvline(0, color="#D8E0E8", lw=0.9, zorder=0)
     ax.axvline(1, color="#D8E0E8", lw=0.9, zorder=0)
-    ax.set_title(f"{title} ({tau_str})", loc="left", pad=6)
+    ax.set_title(f"{title}\n({tau_str})", loc="left", pad=6)
 
 
 def main() -> None:
-    apply_style("springer_snjnl", base_font=9.8, title_font=10.3, tick_font=9.2, legend_font=8.9)
+    apply_style("springer_snjnl", base_font=9.8, title_font=10.0, tick_font=9.2, legend_font=9.0)
     df = pd.read_csv(HERE / "plot_data.csv")
     t2b = df[df["panel"] == "T2b_ranking"]
     t3 = df[df["panel"] == "T3_ranking"]
     sens = df[df["panel"] == "weight_sensitivity"]
 
-    fig = plt.figure(figsize=(6.75, 5.90))
-    gs = GridSpec(2, 2, figure=fig, height_ratios=[1.18, 1.00], hspace=0.52, wspace=0.14)
+    # Calibrated for Springer sn-jnl (373.5 pt = 5.188 in -> scale ~ 0.94)
+    fig = plt.figure(figsize=(5.45, 5.80))
+    gs = GridSpec(2, 2, figure=fig, height_ratios=[1.22, 1.00], hspace=0.58, wspace=0.14)
     ax0 = fig.add_subplot(gs[0, 0])
     ax1 = fig.add_subplot(gs[0, 1])
     ax2 = fig.add_subplot(gs[1, :])
-    fig.subplots_adjust(left=0.10, right=0.98, top=0.93, bottom=0.09)
+    fig.subplots_adjust(left=0.12, right=0.98, top=0.91, bottom=0.09)
 
     plot_slope(
         ax0, t2b, "(a) T2b spin-boson ($w=1$)",
@@ -83,25 +84,26 @@ def main() -> None:
         yerr_lo = (tau - q["tau_lo"].to_numpy()).clip(min=0.0)
         yerr_hi = (q["tau_hi"].to_numpy() - tau).clip(min=0.0)
         ax2.errorbar(xs, tau, yerr=[yerr_lo, yerr_hi], color=col, marker=mk, ls=ls,
-                     lw=1.9, ms=5.5, capsize=3.5, elinewidth=1.4, label=tname)
+                     lw=1.8, ms=5.2, capsize=3.2, elinewidth=1.3, label=tname)
 
     ax2.set_xticks([0.5, 1.0, 2.0])
-    ax2.set_ylim(0.05, 1.12)
+    ax2.set_ylim(0.05, 1.14)
     ax2.set_xlim(0.32, 2.18)
     ax2.set_xlabel(r"Consistency penalty weight $w$")
     ax2.set_ylabel(r"Kendall $\tau$ (95% CI)")
     ax2.set_title("(c) Weight sensitivity across 5 tasks", loc="left", pad=8)
-    ax2.text(1.48, 0.90, r"T1-spin, T1-device, T2a: $\tau=1.00$",
-             ha="center", va="top", fontsize=8.7, color=OI["slate"],
-             bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CBD2D9", alpha=0.92))
-    place_panel_top_legend(ax2, ncol=5, fontsize=8.7, pad=6.0, title_above=True)
+    ax2.text(1.48, 0.88, r"T1-spin, T1-device, T2a: $\tau=1.00$",
+             ha="center", va="top", fontsize=8.8, color=OI["slate"],
+             bbox=dict(boxstyle="round,pad=0.24", fc="white", ec="#CBD2D9", alpha=0.92))
+    place_panel_top_legend(ax2, ncol=5, fontsize=8.8, pad=6.0, title_above=True,
+                           columnspacing=0.65, handlelength=1.4, handletextpad=0.30)
 
     export_figure(
         fig, HERE, "fig3",
         overleaf_pdf=PAPER_DIR / "overleaf_package" / "fig3.pdf",
         source_csvs=[HERE / "plot_data.csv"],
         preset="springer_snjnl",
-        notes="Model ranking reversals on T2b and T3 and weight sensitivity across five tasks.",
+        notes="V3 print-size calibrated (sn-jnl) model ranking reversals on T2b and T3 and weight sensitivity.",
     )
 
 

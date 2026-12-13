@@ -2,20 +2,20 @@
   "stem": "fig6",
   "preset": "springer_snjnl",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-09T05:34:05.020952+00:00",
+  "generated_utc": "2026-12-13T14:30:27.849384+00:00",
   "dpi_png": 600,
   "outputs": {
     "pdf": {
       "file": "fig6.pdf",
-      "sha256": "7bc7be9351f60a5367b060b25ba2fb7f8c54bdd3e2c1041341575fee74396989"
+      "sha256": "2c4f0142c8286a6736cb0a17f8712741f68b7f589b3940fd195a4a40811ced6f"
     },
     "svg": {
       "file": "fig6.svg",
-      "sha256": "a038bd61ac24c447b7fc82426a26aa1fd467ad0d8beff9c1db13420c5b3db935"
+      "sha256": "a076bc6ef52148a5ba8fe5f3f03a64d5ad1269a3644b3c0b73816af70664532f"
     },
     "png": {
       "file": "fig6.png",
-      "sha256": "d77568d1d0020742179f6c06b1533f353f408c2c103c994074066d9e152f5ee9"
+      "sha256": "17c6005a07aeb0d7d15d20dfd20e09dd2367e7e71d9fac0f5da435f8418339aa"
     }
   },
   "source_csvs": [
@@ -24,5 +24,5 @@
       "sha256": "9f472577bbca4ed5efd0c7f73f0aa91da8bcd934c42ed2a5eb56f92697a667a3"
     }
   ],
-  "notes": "Axis-by-axis physical failure anatomy across T2a, T2b, and T3."
+  "notes": "V3 print-size calibrated (sn-jnl) axis-by-axis physical failure anatomy across T2a, T2b, and T3."
 }

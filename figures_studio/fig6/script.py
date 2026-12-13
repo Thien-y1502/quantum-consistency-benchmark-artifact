@@ -19,14 +19,20 @@ def tidy(s: str) -> str:
 
 
 def main() -> None:
-    apply_style("springer_snjnl", base_font=9.5, title_font=10.0, tick_font=8.9, legend_font=8.5)
-    df = pd.read_csv(HERE / "plot_data.csv")
-    fig = plt.figure(figsize=(6.75, 6.80))
-    gs = GridSpec(2, 2, figure=fig, hspace=0.68, wspace=0.34, height_ratios=[1.0, 1.0])
+    apply_style("springer_snjnl", base_font=9.8, title_font=10.0, tick_font=9.2, legend_font=9.0)
+    csv_path = HERE / "plot_data.csv"
+    if not csv_path.exists():
+        raise FileNotFoundError(f"Missing required plot_data.csv: {csv_path}")
+    df = pd.read_csv(csv_path)
+    if "task" not in df.columns or "model" not in df.columns:
+        raise ValueError(f"Missing required columns in {csv_path}")
+    # Calibrated for Springer sn-jnl (373.5 pt = 5.188 in -> scale ~ 0.94)
+    fig = plt.figure(figsize=(5.55, 6.50))
+    gs = GridSpec(2, 2, figure=fig, hspace=0.76, wspace=0.36, height_ratios=[1.0, 1.0])
     ax0 = fig.add_subplot(gs[0, 0])
     ax1 = fig.add_subplot(gs[0, 1])
     ax2 = fig.add_subplot(gs[1, :])
-    fig.subplots_adjust(left=0.11, right=0.98, top=0.87, bottom=0.10)
+    fig.subplots_adjust(left=0.115, right=0.955, top=0.85, bottom=0.10)
 
     # Panel (a): T2a
     style_axes(ax0, grid=None)
@@ -38,16 +44,18 @@ def main() -> None:
     ax0.bar(x, t2a["linearity_defect"], width=w, color=OI["blue"], label=r"Linearity $\delta_{\max}$")
     ax0.bar(x + w, t2a["excess_td"], width=w, color=OI["vermilion"], label="Unseen excess TD")
     ax0.set_xticks(x)
-    ax0.set_xticklabels([tidy(m) for m in t2a.index], rotation=18, ha="right")
+    ax0.set_xticklabels([tidy(m) for m in t2a.index], rotation=22, ha="right")
     ax0.set_ylabel("Defect / error")
-    ax0.set_ylim(0, 0.62)
+    ax0.set_ylim(0, 0.64)
     add_clean_lateral_callout(
-        ax0, xy=(2.0, 0.275), xytext=(1.45, 0.44),
+        ax0, xy=(2.0, 0.275), xytext=(1.35, 0.45),
         text="$I=0$ yet\n" + r"$\delta_{\max}=0.27$",
-        color=OI["blue"], side="left", shrinkB=5.0, fontsize=8.5, bold=False,
+        color=OI["blue"], side="left", shrinkB=5.0, fontsize=8.8, bold=False,
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor=OI["blue"], lw=0.80, alpha=1.0),
     )
-    place_panel_top_legend(ax0, ncol=2, fontsize=8.5, pad=6.0, title_above=True)
-    ax0.set_title(r"(a) T2a: non-linearity vs. validity", loc="left", pad=38)
+    place_panel_top_legend(ax0, ncol=2, fontsize=8.6, pad=5.0, title_above=True,
+                           columnspacing=0.55, handlelength=1.2, handletextpad=0.25)
+    ax0.set_title(r"(a) T2a: non-linearity vs. validity", loc="left", pad=44)
 
     # Panel (b): T2b
     style_axes(ax1, grid=None)
@@ -56,20 +64,26 @@ def main() -> None:
     x2 = np.arange(4)
     ax1.bar(x2 - w, t2b["std_td"], width=w, color=OI["green"], label="In-dist. TD")
     ax1.bar(x2, t2b["excess_td"], width=w, color=OI["gold"], label=r"OOD $\lambda$ excess")
-    ax1.bar(x2 + w, t2b["choi_negativity"].fillna(0.0), width=w, color=OI["purple"], label=r"Choi negativity $\mathcal{N}(J)$")
+    valid = t2b["choi_negativity"].notna()
+    missing_models = list(t2b.index[~valid])
+    assert missing_models == ["GRU-AR", "Banchi-RNN"], f"Unexpected missing choi_negativity rows: {missing_models}"
+    ax1.bar(x2[valid] + w, t2b.loc[valid, "choi_negativity"].to_numpy(), width=w, color=OI["purple"], label=r"Choi $\mathcal{N}(J)$")
     ax1.set_xticks(x2)
-    ax1.set_xticklabels([tidy(m) for m in t2b.index], rotation=18, ha="right")
-    ax1.set_ylabel("Error / Choi negativity")
-    ax1.set_ylim(0, 0.365)
+    ax1.set_xticklabels([tidy(m) for m in t2b.index], rotation=22, ha="right")
+    ax1.set_ylabel("Error / Choi neg.")
+    ax1.set_xlim(-0.55, 3.72)
+    ax1.set_ylim(0, 0.375)
     add_clean_lateral_callout(
-        ax1, xy=(1.0 + w, 0.206), xytext=(1.55, 0.29),
+        ax1, xy=(1.0 + w, 0.206), xytext=(1.96, 0.295),
         text="ID TD 0.0028\nChoi 0.202, OOD +0.009",
-        color=OI["purple"], side="left", shrinkB=5.0, fontsize=8.5, bold=False,
+        color=OI["purple"], side="left", ha="center", va="center", shrinkB=5.0, fontsize=8.6, bold=False,
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor=OI["purple"], lw=0.80, alpha=1.0),
     )
     for idx_na in (2, 3):
-        ax1.text(idx_na + w, 0.006, "N/A", ha="center", va="bottom", fontsize=8.5, color=OI["grey"])
-    place_panel_top_legend(ax1, ncol=2, fontsize=8.5, pad=6.0, title_above=True)
-    ax1.set_title("(b) T2b: ID error hides CP violation", loc="left", pad=38)
+        ax1.text(idx_na + w, 0.008, "N/A", ha="center", va="bottom", fontsize=8.8, color=OI["grey"])
+    place_panel_top_legend(ax1, ncol=2, fontsize=8.6, pad=5.0, title_above=True,
+                           columnspacing=0.55, handlelength=1.2, handletextpad=0.25)
+    ax1.set_title("(b) T2b: ID error hides CP violation", loc="left", x=-0.08, pad=44)
 
     # Panel (c): T3
     style_axes(ax2, grid=None)
@@ -82,14 +96,18 @@ def main() -> None:
     ax2.set_xticks(x3)
     ax2.set_xticklabels(list(t3.index))
     ax2.set_ylabel("Trajectory trace distance")
-    ax2.set_ylim(0, 0.48)
+    ax2.set_ylim(0, 0.50)
     add_clean_lateral_callout(
-        ax2, xy=(1.0 + w3 / 2, 0.186), xytext=(1.55, 0.315),
+        ax2, xy=(1.0 + w3 / 2, 0.186), xytext=(1.52, 0.325),
         text="Canonical tie (0.055)\n" + r"$\to 3.3\times$ loss ($e_{\max}=0.57$)",
-        color=OI["vermilion"], side="left", shrinkB=5.0, fontsize=8.6, bold=False,
+        color=OI["vermilion"], side="left", shrinkB=5.0, fontsize=8.8, bold=False,
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor=OI["vermilion"], lw=0.80, alpha=1.0),
     )
-    ax2.text(3.0 + w3 / 2, 0.376, r"$e_{\max}=3.62$", ha="center", va="bottom", fontsize=8.6, color=OI["vermilion"])
-    place_panel_top_legend(ax2, ncol=2, fontsize=8.6, pad=6.0, title_above=True)
+    ax2.text(
+        3.0 + w3 / 2, 0.412, r"$e_{\max}=3.62$", ha="center", va="bottom", fontsize=8.8,
+        color=OI["vermilion"], bbox=dict(fc="white", alpha=1.0, ec="none", pad=1.5), zorder=6,
+    )
+    place_panel_top_legend(ax2, ncol=2, fontsize=8.8, pad=6.0, title_above=True)
     ax2.set_title("(c) T3: broken local-frame covariance", loc="left", pad=28)
 
     export_figure(
@@ -97,7 +115,7 @@ def main() -> None:
         overleaf_pdf=PAPER_DIR / "overleaf_package" / "fig6.pdf",
         source_csvs=[HERE / "plot_data.csv"],
         preset="springer_snjnl",
-        notes="Axis-by-axis physical failure anatomy across T2a, T2b, and T3.",
+        notes="V3 print-size calibrated (sn-jnl) axis-by-axis physical failure anatomy across T2a, T2b, and T3.",
     )
 
 

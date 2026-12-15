@@ -1,0 +1,591 @@
+\documentclass[pdflatex]{sn-jnl}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts,mathrsfs,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{url}
+\hypersetup{hypertexnames=false}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Sset}{\mathcal S}
+\newcommand{\E}{\mathbb E}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\cptpme}{CPTP{-}{M}E}
+\newcommand{\CP}{\mathrm{CP}}
+\newcommand{\CPTP}{\mathrm{CPTP}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\braket}[2]{\langle #1\mid #2\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\raggedbottom
+\theoremstyle{thmstyleone}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{thmstyletwo}
+\newtheorem{remark}{Remark}
+\theoremstyle{thmstylethree}
+\newtheorem{definition}[theorem]{Definition}
+
+\makeatletter
+\renewcommand{\@@coraddress}[2][]{%
+\g@addto@macro\auaddress{%
+     \stepcounter{affn}%
+     \xdef\@currentlabel{\theaffn}%
+     \jmkLabel{\theaffn}%
+     {\textsuperscript{#1*}\ #2.\par} }%
+}
+\renewcommand{\@@address}[2][]{%
+\g@addto@macro\auaddress{%
+     \stepcounter{affn}%
+     \xdef\@currentlabel{\theaffn}%
+     \jmkLabel{\theaffn}%
+     {\textsuperscript{#1}\ #2.\par} }%
+}
+\def\email#1{\global\advance\emailcnt by 1\relax%
+\if@corauemail%
+   \ifx\corrauthemail\@empty\else\g@addto@macro\corrauthemail{;\ }\fi%
+   \g@addto@macro\corrauthemail{\setcounter{footnote}{0}\textcolor{blue}{#1}}%
+\else%
+   \ifx\authemail\@empty\else\g@addto@macro\authemail{;\ }\fi%
+   \g@addto@macro\authemail{\setcounter{footnote}{0}\textcolor{blue}{#1}}%
+\fi}
+\makeatother
+
+\begin{document}
+\title[Physical consistency of learned quantum dynamics]{Beyond Trajectory Accuracy: Physical-Consistency Evaluation of Neural Surrogates for Open Quantum Dynamics}
+\author*[1]{\fnm{Nguyen Minh} \sur{Tuan}}\email{minhtuan@ptit.edu.vn}
+\author[1]{\fnm{Bui Phi} \sur{Hung}}\email{n23dcat028@student.ptithcm.edu.vn}
+\author*[2]{\fnm{Phayung} \sur{Meesad}}\email{phayung.m@kmutnb.ac.th}
+
+\affil[1]{\orgdiv{Quantum Intelligence Algorithms Laboratory, Department of Information Security, Faculty of Information Technology},
+\orgname{Posts and Telecommunications Institute of Technology},
+\orgaddress{\city{Ho Chi Minh City}, \postcode{70000}, \country{Viet Nam}}}
+
+\affil[2]{\orgdiv{Department of Information Technology and Management}, \orgname{King Mongkut's University of Technology North Bangkok}, \orgaddress{\street{Pracharat}, \city{Bangsue}, \postcode{10800}, \state{Bangkok}, \country{Thailand}}}
+
+\abstract{\unboldmath Neural surrogates for open quantum dynamics are routinely ranked by trajectory trace distance and state fidelity. Those metrics leave open whether learned predictors define valid reduced maps, respect local frame symmetries, or capture nontrivial transient motion. This study introduces a five-axis physical-consistency protocol that pairs trained surrogates with two trace-norm bounds and trivial-predictor controls across six open-quantum tasks without retraining. Theory derives a tight lower bound of half the mixture-linearity defect to every complex-linear comparator. The analysis also proves that Choi trace-norm distance to the completely positive cone equals total Choi negativity. Experiments reveal three blind spots: mixture non-linearity and Choi violations hidden behind low canonical error, broken local-frame covariance, and high late-time fidelity masking zero transient skill. Consistency scoring flips the spin--boson leader ($\tau = 0.21$) and reorders gauge-ring predictors ($\tau = 0.33$). Linearity and equivariance defects track unseen-state and rotated-frame excess errors ($\rho_s = 0.97, 0.91$). By contrast, invalid-output frequency does not predict bath-coupling shifts ($\rho_s = -0.51$). A terminal oracle reaches 0.9996 late-time fidelity at zero transient skill, and both bounds hold across 77,184 and 19,296 outputs.}
+
+\keywords{Open quantum systems, physical consistency, quantum dynamical maps, complete positivity, neural surrogates, gauge equivariance, non-Markovian dynamics}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Predicting reduced quantum evolution coupled to a structured environment requires reproducing coherences, populations, and memory correlations over time. Exact numerical solvers such as hierarchical equations of motion (HEOM) and tensor-network propagators capture non-Markovian dynamics accurately. Repeated forward runs over parameter sweeps or optimal-control loops, however, remain costly \cite{Tanimura2020,Strathearn2018,Breuer2016}. Data-driven neural propagators, dissipaton-embedded neural quantum states, and physics-informed solvers give faster surrogate evaluation after training \cite{ZhangChen2025,Cao2026PRB,Cao2026JCP,Biswas2026}. Once trained surrogates are ranked or moved to shifted protocols, checking whether a learned predictor acts as a valid physical process cannot rely on trajectory accuracy alone.
+
+Small trajectory errors on selected reference runs do not certify physical validity. Under a fixed, initially uncorrelated system--environment preparation, exact reduced evolution defines a linear, completely positive, trace-preserving (CPTP) map on system density space. Linearity preserves convex statistical mixtures, trace preservation conserves probability, and complete positivity ensures positivity even on entangled system--ancilla inputs via the Choi--Jamio\l kowski correspondence \cite{Jamiolkowski1972,Choi1975}. A neural surrogate can reach low error on one canonical trajectory while violating mixture linearity, showing negative Choi eigenvalues, or breaking covariance under local basis rotations. Conversely, an exact CPTP surrogate trained on one bath regime need not generalize accurately when environmental coupling parameters shift.
+
+Recent physics-informed architectures build partial structure into thermodynamic generators, trace-conserving Lie-algebra parameterizations, or complex-valued networks \cite{Sentz2026,UllahRichardson2025,Atif2026,Xie2026,Wallace2025}. None of those designs makes trajectory fidelity, mixture linearity, complete positivity, frame covariance, and out-of-distribution robustness interchangeable. Furthermore, dissipative relaxation creates a separate evaluation trap: a predictor returning the asymptotic state can score near-unit late-time fidelity without modeling transient oscillations or decay rates.
+
+To resolve these ambiguities without retraining weights, this article defines a five-axis physical-consistency protocol. The protocol audits trained surrogates across six open-quantum tasks: dissipative XXZ rings, noisy circuit trajectories, multi-state and out-of-distribution spin--boson evolutions, gauge-covariant spin rings, and surrogate-assisted quantum control. Rather than seeking universal rank instability, the study isolates three blind spots of trajectory-only scoring. Those blind spots are mixture non-linearity and Choi negativity hidden behind low canonical error, broken local-frame covariance, and relaxation illusions that inflate late-time fidelity despite zero dynamical skill.
+
+Four linked contributions organize the manuscript. First, Section~\ref{sec:theory} establishes two formal defect bounds. Proposition~\ref{prop:lin} proves a tight lower bound from the mixture-linearity defect to any linear comparator, and Proposition~\ref{prop:choi} proves that Choi negativity equals trace-norm distance to the completely positive cone. Both bounds are checked across 77,184 and 19,296 outputs. Second, Section~\ref{sec:protocol} defines the five-axis diagnostic protocol and unified symbol map (Figure~\ref{fig:hero}, Table~\ref{tab:symbols}). The suite combines trajectory error, state admissibility, mixture linearity, Choi negativity, local-frame equivariance, and transient skill against persistence and terminal-oracle controls. Third, Section~\ref{sec:results} reports cross-task rankings and shifted-protocol failures. Consistency scoring flips the spin--boson leader (Kendall coefficient $0.214$) and reorders gauge-ring surrogates ($0.333$). Linearity ($\rho_s=0.965$) and equivariance ($\rho_s=0.908$) track unseen-state and frame degradation, alongside a negative coupling boundary ($\rho_s=-0.512$). Fourth, Section~\ref{sec:results} examines axis-by-axis failure anatomy and a relaxation counterexample. Even when top-one leaders stay fixed, multi-axis auditing catches silent non-linearity and gauge failures, while a terminal-state oracle reaches $0.9996$ late-time fidelity at zero transient skill.
+
+\section{Related Work and Positioning}\label{sec:related}
+
+\subsection{Learning reduced quantum dynamics and benchmark datasets}
+Markovian open-system dynamics follow the Gorini--Kossakowski--Sudarshan--Lindblad semigroup generator \cite{Gorini1976,Lindblad1976}. Environmental memory causes non-Markovian backflow and breaks intermediate completely positive divisibility, yet preserves the CPTP property of initial-time uncorrelated maps \cite{Breuer2016,Rivas2014}. Transfer tensors, tensor-network process tomography, HEOM, and time-evolving matrix product operators produce accurate reference trajectories \cite{Tanimura2020,Strathearn2018,Cerrillo2014,Luchnikov2020}. Building on these tools, recurrent neural networks \cite{Banchi2018}, the MLQD toolkit \cite{Ullah2024}, the QD3SET-1 database \cite{Ullah2023}, and the QDataSet collection \cite{Perrier2022} spurred data-driven open-system modeling.
+
+Recent methods extend surrogates to general initial states, stochastic unravelings, quantum extreme learning machines, transformer dissipation inference, Volterra memory kernels, and recurrent optimal control \cite{ZhangChen2025,Zhang2025diffusion,LinGao2025,Assil2026,ChenKuo2025,Adriazola2026,ZhongWang2026}. Complementary physics-informed neural quantum states and solver benchmarks compare predicted trajectories against HEOM and master equations \cite{Cao2026PRB,Cao2026JCP,Biswas2026}. Yet benchmark datasets such as QD3SET-1 and QDataSet focus mainly on single-trajectory errors or state overlaps. They do not audit map-level linearity, complete positivity, or local-frame covariance across fixed predictors.
+
+\subsection{Physically constrained surrogates and quantum-process validity}
+Structural priors enter learned dynamics through Lie-algebra trace preservation \cite{UllahRichardson2025}, complex-valued density parameterizations \cite{Atif2026}, thermodynamically consistent master equations \cite{Sentz2026}, data-informed quantum--classical generators \cite{Xie2026}, and Bayesian Lindblad identification \cite{Wallace2025}. Output positivity and unit trace on sampled points, however, are weaker than map-level complete positivity. Quantum process tomography recovers linear input--output maps via compilation or local-to-global reconstruction \cite{Linh2026,LiuWild2026}. Matrix-product quantum channels parameterize structured CPTP families \cite{Stucchi2026}, while incoherent process-learning theory bounds sample complexity \cite{Jerbi2026}. For nonlinear neural surrogates, tomographic reconstruction from four basis inputs yields only an interpolating linear extension; checking global affinity still requires a separate statistical-mixture test.
+
+\subsection{Symmetry covariance and cross-domain evaluation boundaries}
+Local-frame covariance requires a reduced dynamical map to commute with matched unitary transformations of the input state and Hamiltonian parameters. Covariant Lindbladian parameterizations appear in programmable open systems \cite{Jing2026}. Non-Markovian spin--boson noise shapes randomized-benchmarking decay \cite{Gandhari2026}, and broader reviews separate state prediction from process characterization \cite{Du2026}. Similar splits between predictive accuracy and structural stability arise in physics-informed bilinear neural models of nonlinear equations \cite{TuanThua2026,Tuan2025zamp} and in smoothness-versus-competitiveness trade-offs for online resource algorithms \cite{Tuan2025cciot}. Those non-quantum studies support separating scalar accuracy from structural checks without transferring any quantum-mechanical guarantees across fields.
+
+The positioning matrix in Table~\ref{tab:prior} contrasts representative literature across physical object, structural tests, and empirical scope.
+
+\begin{table}[ht!]
+\caption{Closest-work positioning matrix contrasting primary scientific objects, structural diagnostics, and scope relative to the five-axis evaluation protocol.}\label{tab:prior}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{2.35cm}p{2.75cm}p{2.55cm}p{3.05cm}}
+\toprule
+Source & Primary object & Physical checks & Positioning distinction \\
+\midrule
+Perrier et al.\ \cite{Perrier2022} & QDataSet (52 qubit sets) & Reference state trajectories & Dataset resource without map linearity, Choi, or frame tests \\
+Ullah et al.\ \cite{Ullah2023} & QD3SET-1 HEOM database & Single initial-state trajectories & Supplies T2b ground truth without cross-model consistency ranking \\
+Cao et al.\ \cite{Cao2026PRB,Cao2026JCP} & Non-Markovian NQS and PINN & Trajectory accuracy and physical residuals & Single-family dynamical solvers without cross-architecture auditing \\
+Sentz et al.\ \cite{Sentz2026} & Thermodynamic master equations & Positivity and trace preservation & Constrained generator learning without isolated complete positivity tests \\
+Ullah and Richardson \cite{UllahRichardson2025} & $\mathfrak{su}(n)$ trace-exact neural model & Exact trace conservation & Trace preservation leaves Choi positivity and affinity untested \\
+Linh et al.; Liu and Wild \cite{Linh2026,LiuWild2026} & Quantum-process tomography & Channel reconstruction and Choi tests & Targets physical channels rather than nonlinear neural surrogates \\
+Present study & Trained surrogates across 6 tasks & State validity, linearity, Choi, gauge, transient skill & Isolates ranking flips, shift associations, negative OOD bounds, and norm certificates \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Quantum Dynamical Setting and Five-Axis Protocol}\label{sec:protocol}
+
+\subsection{Reduced dynamical maps and model interfaces}
+Let $\mathcal{H}_S$ be a $d$-dimensional system Hilbert space coupled to an environment $\mathcal{H}_E$. The convex set of admissible system density matrices is
+\begin{equation}\label{eq:states}
+\Sset_d=\{\rho\in\C^{d\times d}:\rho=\rho^\dagger,\ \rho\succeq0,\ \Tr\rho=1\}.
+\end{equation}
+For a fixed uncorrelated environment state $\sigma_E$ and joint unitary evolution $U_{SE}(t)$, the exact reduced dynamical map takes the form
+\begin{equation}\label{eq:reduced}
+\Lambda_t(\rho)=\Tr_E[U_{SE}(t)(\rho\otimes\sigma_E)U_{SE}^{\dagger}(t)].
+\end{equation}
+Product preparation with fixed $\sigma_E$ implies complex linearity, trace preservation ($\Tr\Lambda_t(X)=\Tr X$), and complete positivity ($(\Lambda_t\otimes\id_k)(X)\succeq0$ for every $k\ge 1$ and $X\succeq 0$). Non-Markovian memory can break intermediate CP-divisibility of propagators $V_{t,s}$ satisfying $\Lambda_t=V_{t,s}\Lambda_s$ without invalidating initial-time CPTP admissibility in Equation~\eqref{eq:reduced} \cite{Rivas2014}. Conversely, if $\sigma_E$ varies conditionally with $\rho$, a single map in Equation~\eqref{eq:reduced} need not hold globally; nonzero mixture defects therefore falsify consistency with the stated fixed-preparation assumption \cite{Breuer2016}.
+
+Each evaluated surrogate is denoted $f_{m,\xi,t}(\rho_0;\theta)$, indexing architecture family $m$, training seed $\xi$, time $t$, initial state $\rho_0$, and physical descriptors $\theta$. For Hermitian operators $A$ and $B$, the trace-norm discrepancy is
+\begin{equation}\label{eq:td}
+\D(A,B)=\frac12\norm{A-B}_1=\frac12\Tr\sqrt{(A-B)^\dagger(A-B)}.
+\end{equation}
+On $\Sset_d$, Equation~\eqref{eq:td} defines operational state distinguishability; on invalid predictions outside $\Sset_d$, Equation~\eqref{eq:td} serves strictly as a nonnegative norm discrepancy.
+
+As illustrated in Figure~\ref{fig:hero}, the protocol separates reference inputs, five standard-protocol axes, and shifted-protocol endpoints across matched task boundaries without model retraining.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig1.pdf}
+\caption{Five-axis physical-consistency evaluation protocol and the terminal-oracle paradox. Panel (a) contrasts reference evolution and trained surrogates across five standard-protocol axes (trajectory discrepancy $E$, state admissibility $I$, mixture linearity $\delta_f$, Choi positivity $\mathcal{N}(J)$, and local-frame covariance $e_g$), linking each axis to the blind spots exposed across six tasks. Panel (b) plots late-time infidelity $1-F_{\mathrm{late}}$ against transient skill $S$ on T2b spin--boson trajectories, demonstrating that the terminal-state oracle achieves $F_{\mathrm{late}}=0.9996$ at $S=0.00$ by construction.}\label{fig:hero}
+\end{figure}
+
+\begin{table}[ht!]
+\caption{Symbol-to-system mapping connecting quantum-dynamical objects, operational diagnostics, and availability across fixed task interfaces.}\label{tab:symbols}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{1.95cm}p{2.05cm}p{3.85cm}p{2.75cm}}
+\toprule
+Symbol & Domain / Unit & Physical or mathematical role & Estimator / source \\
+\midrule
+$\Sset_d$ & $\C^{d\times d}$ (PSD, trace 1) & Convex space of admissible density matrices & Reference truth and admissibility check (Equation~\eqref{eq:states}) \\
+$\Lambda_t(\rho)$ & CPTP map on $\mathcal{B}(\mathcal{H}_S)$ & Reduced dynamics from fixed $\sigma_E$ preparation & HEOM, Lindblad, and device-noise references (Equation~\eqref{eq:reduced}) \\
+$\D(A,B)$ & $[0,\infty)$ (trace norm) & $\frac{1}{2}\|A-B\|_1$; equals $\frac{1}{2}\|\mathbf{r}-\mathbf{s}\|_2$ on local Bloch vectors & Direct evaluation on stored states (Equation~\eqref{eq:td}) \\
+$E_{m,\xi,i}(\mathcal{T})$ & $[0,\infty)$ & Trajectory-averaged discrepancy on unit $i$ & Standard and shifted test trajectories (Equation~\eqref{eq:trajectory}) \\
+$I_{m,\xi}$ & $[0,1]$ & Fraction of outputs violating positivity, trace, or $\|\widehat{\mathbf{r}}\|_2\le 1$ & Fixed model test outputs (Equation~\eqref{eq:invalid}) \\
+$\delta_{f,t}(\rho_1,\rho_2;p)$ & $[0,\infty)$ & Mixture-linearity defect at mixing weight $p=0.3$ & Multi-state D2 evaluations (T2a, T2b, Equation~\eqref{eq:lindef}) \\
+$J(\Phi),\,\mathcal{N}(J)$ & $\C^{d^2\times d^2}$; $[0,\infty)$ & Unnormalized Choi operator and negative spectral mass $\Tr J_-$ & Four-state qubit tomography (T2a, T2b, Equation~\eqref{eq:negativity}) \\
+$e_{m,\xi,t}(g;\rho,\theta)$ & $[0,\infty)$ & Local unitary frame equivariance discrepancy & Gauge-ring frame draws (T3, Equation~\eqref{eq:equiv}) \\
+$S_{m,\xi,i}$ & $(-\infty, 1]$ & Transient skill vs.\ persistence and terminal oracle & Transient windows (T1, T2b, Equation~\eqref{eq:transkill}) \\
+$Q_m(w)$ & $[0,\infty)$ & Composite ranking score $\bar E_m + w P_m$, $w\in\{0.5,1,2\}$ & Within-task ranking grid (Equation~\eqref{eq:composite}) \\
+$G_{m,\xi}$ & $[0,1]$ & Mean absolute control fidelity gap $|\widehat{F}_{m,\xi}-F_{\mathrm{HEOM}}|$ & Verified optimal-control pulses (T4, Equation~\eqref{eq:controlgap}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The domain, mathematical meaning, and empirical availability of each diagnostic symbol are fixed in Table~\ref{tab:symbols}.
+
+\subsection{Standard-protocol diagnostics: trajectory, state, linearity, Choi, and covariance}
+For a discrete evaluation grid $\mathcal{T}$ and test unit $i$, the trajectory discrepancy averages Equation~\eqref{eq:td} across time steps:
+\begin{equation}\label{eq:trajectory}
+E_{m,\xi,i}(\mathcal T)=\frac{1}{|\mathcal T|}
+\sum_{t_k\in\mathcal T}\D\bigl(\widehat\rho_{m,\xi,i}(t_k),\rho_i(t_k)\bigr).
+\end{equation}
+In site-resolved spin tasks returning Bloch vectors $\mathbf{r}\in\R^3$, $\rho=(I+\mathbf{r}\cdot\boldsymbol{\sigma})/2$ reduces local trace distance to $\norm{\mathbf{r}-\widehat{\mathbf{r}}}_2/2$, averaged over sites and steps without inferring an unmeasured global density matrix. State-level invalidity collects violations of Equation~\eqref{eq:states} (or $\|\widehat{\mathbf{r}}\|_2>1$ beyond task tolerances):
+\begin{equation}\label{eq:invalid}
+I_{m,\xi}=\frac{1}{N_{\mathrm{outputs}}}
+\sum_{(i,k)\in\mathcal I_{\mathrm{eval}}}
+\mathbf{1}\{\widehat\rho_{m,\xi,i}(t_k)\notin\Sset_d\}.
+\end{equation}
+
+Because positive single-state outputs do not verify map linearity or complete positivity, three map-level axes are added where supported by the interface. First, for density states $\rho_1,\rho_2\in\Sset_d$ and statistical mixture $\rho_p=p\rho_1+(1-p)\rho_2$ ($p=0.3$), the mixture-linearity defect is
+\begin{equation}\label{eq:lindef}
+\delta_{f,t}(\rho_1,\rho_2;p)=
+\D\bigl(f_t(\rho_p),p f_t(\rho_1)+(1-p)f_t(\rho_2)\bigr),
+\end{equation}
+testing convex statistical mixtures rather than coherent superpositions. Second, on qubit tomography inputs $\{\rho_0,\rho_1,\rho_+,\rho_{+i}\}$ with $\rho_j=\ket{j}\bra{j}$, $\rho_+=\ket{+}\bra{+}$, and $\ket{+i}=(\ket{0}+i\ket{1})/\sqrt{2}$, the unique linear extension $\Phi$ satisfies
+\begin{align}\label{eq:tomo}
+\Phi(E_{00})&=\Phi(\rho_0),\qquad
+\Phi(E_{11})=\Phi(\rho_1),\\
+\Phi(E_{01})&=\tfrac12(A+iB),\qquad
+\Phi(E_{10})=\tfrac12(A-iB),\nonumber\\
+A&=2\Phi(\rho_+)-\Phi(\rho_0)-\Phi(\rho_1),\qquad
+B=2\Phi(\rho_{+i})-\Phi(\rho_0)-\Phi(\rho_1),\nonumber
+\end{align}
+generating the unnormalized Choi operator and total negative spectral mass
+\begin{equation}\label{eq:choi}
+J(\Phi)=\sum_{i,j=0}^{d-1}E_{ij}\otimes\Phi(E_{ij}),
+\end{equation}
+\begin{equation}\label{eq:negativity}
+\mathcal N(J)=\Tr J_-=
+\sum_{\lambda_j(J)<0}\abs{\lambda_j(J)},\qquad
+J_-=\sum_{\lambda_j<0}\abs{\lambda_j}\ket{v_j}\bra{v_j}.
+\end{equation}
+Complete positivity holds if and only if $J(\Phi)\succeq 0$, while trace preservation requires $\Tr_{\mathrm{out}}J(\Phi)=I_d$ \cite{Choi1975}.
+
+Third, where local unitary frame transformations $\mathcal{U}_g(\rho)=V_g\rho V_g^\dagger$ and matched parameter maps $g\theta$ are defined, physical covariance requires
+\begin{equation}\label{eq:cov}
+\Lambda_{g\theta,t}(\mathcal U_g\rho)=
+\mathcal U_g\bigl(\Lambda_{\theta,t}(\rho)\bigr),
+\end{equation}
+The covariance target in Equation~\eqref{eq:cov} induces the predictor equivariance defect
+\begin{equation}\label{eq:equiv}
+e_{m,\xi,t}(g;\rho,\theta)=
+\D\bigl(f_{m,\xi,t}(\mathcal U_g\rho;g\theta),
+\mathcal U_g f_{m,\xi,t}(\rho;\theta)\bigr).
+\end{equation}
+The commuting structure of Equations~\eqref{eq:cov}--\eqref{eq:equiv} and the geometric separation between tomographic Choi cones and mixture linearity are depicted in Figure~\ref{fig:geometry}.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig2.pdf}
+\caption{Geometric diagnostics for local-frame covariance and process positivity. Panel (a) illustrates the commuting-diagram equivariance check (Equation~\eqref{eq:equiv}), comparing paths before and after matched local unitary frame rotation $\mathcal{U}_g$ alongside T3 outcomes. Panel (b) maps four-state qubit tomography (Equation~\eqref{eq:tomo}) to the Choi cone $\{P\succeq 0\}$, illustrating the exact trace-norm distance $\mathcal{N}(J)$ of Proposition~\ref{prop:choi} alongside the separate mixture-linearity certificate $\delta_f/2$ of Proposition~\ref{prop:lin}.}\label{fig:geometry}
+\end{figure}
+
+\subsection{Transient controls, composite ranking, and statistical inference}
+To separate genuine transient prediction from steady-state attraction, each trajectory is paired with a persistence predictor $\widehat\rho^{\mathrm{pers}}(t)=\rho(0)$ and a future-informed terminal-state oracle $\widehat\rho^{\mathrm{term}}(t)=\rho(T)$. Setting the per-unit transient reference error to
+\begin{equation}\label{eq:transref}
+E^{\mathrm{ref}}_i=\min\bigl\{E^{\mathrm{pers}}_i(\mathcal T_{\mathrm{tr}}),
+E^{\mathrm{term}}_i(\mathcal T_{\mathrm{tr}})\bigr\},
+\end{equation}
+defines the normalized transient skill
+\begin{equation}\label{eq:transkill}
+S_{m,\xi,i}=1-
+\frac{E_{m,\xi,i}(\mathcal T_{\mathrm{tr}})}{E^{\mathrm{ref}}_i}.
+\end{equation}
+Values $S_{m,\xi,i}>0$ indicate lower transient error than both trivial references on unit $i$, whereas the terminal-state oracle attains $S=0$ whenever terminal relaxation minimizes Equation~\eqref{eq:transref} (and $S=0$ across all task means). State fidelity for qubit density matrices is computed via
+\begin{equation}\label{eq:fid}
+F(\rho,\sigma)=\Tr(\rho\sigma)+2\sqrt{\det\rho\,\det\sigma},\qquad\rho,\sigma\in\Sset_2,
+\end{equation}
+clipped to physical bounds $[0,1]$ when evaluating invalid predictions via Equation~\eqref{eq:fid}; therefore, high clipped fidelity never certifies physical admissibility.
+
+Within-task sensitivity to consistency penalties is evaluated via the composite score
+\begin{equation}\label{eq:composite}
+Q_m(w)=\bar E_m+wP_m,\qquad w\in\{0.5,1,2\},
+\end{equation}
+where $\bar E_m$ is the seed-averaged trajectory error and $P_m$ combines the task-available penalties. Specifically, this penalty equals $I+\delta_{\max}/2$ for T2a, $I+\delta_{\max}/2+\max(0,-\min\lambda_{\min}(J))$ for T2b (with Choi penalty set to $0$ when unavailable for nonlinear predictors), $I+e_{\max}$ for T3, and $I$ for T1-spin and T1-device. Rank agreement between $\bar E_m$ and $Q_m(w)$ is measured by Kendall's $\tau$ using $2{,}000$ paired test-unit bootstrap replicates. Shifted-protocol associations report Spearman's $\rho_s$ and $4{,}000$-replicate unadjusted percentile bootstrap intervals over $(m,\xi)$ pairs.
+
+\section{Mathematical Foundations and Defect Bounds}\label{sec:theory}
+
+\subsection{Tight lower bound from mixture nonlinearity}
+A positive mixture-linearity defect in Equation~\eqref{eq:lindef} forces a quantifiable minimum error against every linear Hermiticity-preserving map on the tested input triple.
+
+\begin{proposition}[Lower bound from mixture nonlinearity]\label{prop:lin}
+Let $\rho_1,\rho_2\in\Sset_d$, $p\in(0,1)$, $\rho_p=p\rho_1+(1-p)\rho_2$, and let $f$ return Hermitian matrices at those three inputs. Define $\delta_f$ by Equation~\eqref{eq:lindef}. For every complex-linear, Hermiticity-preserving map $L$ on $d\times d$ matrices,
+\begin{equation}\label{eq:linbound}
+\max_{\rho\in\{\rho_1,\rho_2,\rho_p\}}
+\D\bigl(f(\rho),L(\rho)\bigr)
+\geq\frac{\delta_f}{2}.
+\end{equation}
+For linearly independent $\rho_1,\rho_2$, the factor $1/2$ is attainable in the unconstrained class of linear Hermiticity-preserving maps.
+\end{proposition}
+\begin{proof}
+Set $\Delta=f(\rho_p)-p f(\rho_1)-(1-p)f(\rho_2)$ and $a_j=f(\rho_j)-L(\rho_j)$ for $j\in\{1,2,p\}$. Complex linearity of $L$ gives $L(\rho_p)=pL(\rho_1)+(1-p)L(\rho_2)$, so $\Delta=a_p-pa_1-(1-p)a_2$. By the trace-norm triangle inequality,
+\begin{align}
+2\delta_f=\norm{\Delta}_1
+&\leq\norm{a_p}_1+p\norm{a_1}_1+(1-p)\norm{a_2}_1\nonumber\\
+&\leq2\max\{\norm{a_p}_1,\norm{a_1}_1,\norm{a_2}_1\}.\label{eq:lin_proof}
+\end{align}
+Dividing Equation~\eqref{eq:lin_proof} by $4$ yields Equation~\eqref{eq:linbound} via the factor $1/2$ in Equation~\eqref{eq:td}. For attainability, define $L(\rho_j)=f(\rho_j)+\Delta/2$ for $j\in\{1,2\}$ and extend linearly on a Hermitian basis (well defined by linear independence of $\rho_1,\rho_2$). Then $L(\rho_p)=pf(\rho_1)+(1-p)f(\rho_2)+\Delta/2=f(\rho_p)-\Delta/2$, giving $\D(f(\rho_j),L(\rho_j))=\norm{\Delta}_1/4=\delta_f/2$ across all three inputs.
+\end{proof}
+
+Proposition~\ref{prop:lin} certifies pointwise non-linearity relative to fixed-preparation linear dynamics in Equation~\eqref{eq:reduced}; restricting comparators to CPTP maps can only tighten the lower bound, whereas global generalization to untested states remains an empirical question addressed in Section~\ref{sec:results}.
+
+\subsection{Trace-norm distance to the completely positive cone}
+When a linear map or tomographic linear extension yields a Hermitian Choi operator $J=J_+-J_-$ with $J_\pm\succeq 0$ on orthogonal supports, total negative spectral mass equals the exact distance to the positive semidefinite cone.
+
+\begin{proposition}[Choi negativity as a trace-norm distance]\label{prop:choi}
+For any Hermitian Choi operator $J=J_+-J_-$,
+\begin{equation}\label{eq:choibound}
+\inf_{P\succeq0}\norm{J-P}_1
+=\norm{J_-}_1=\mathcal N(J).
+\end{equation}
+Consequently, $\norm{J-J(\Phi)}_1\geq\mathcal N(J)$ holds for every completely positive map $\Phi$ of matching input--output dimension. Equality holds over the unrestricted completely positive cone, but need not hold when $\Phi$ is additionally constrained to preserve trace.
+\end{proposition}
+\begin{proof}
+Let $\Pi_-$ project orthogonally onto the strictly negative eigenspace of $J$. For any $P\succeq 0$, trace-norm/operator-norm duality yields Equation~\eqref{eq:choi_proof}:
+\begin{equation}\label{eq:choi_proof}
+\norm{J-P}_1
+\geq\Tr[-\Pi_-(J-P)]
+=\Tr(\Pi_-J_-)+\Tr(\Pi_-P)
+\geq\Tr J_-=\mathcal N(J),
+\end{equation}
+because $\norm{\Pi_-}_\infty\leq 1$, $\Pi_-\succeq 0$, and $P\succeq 0$. Setting $P=J_+$ achieves $J-P=-J_-$ and $\norm{J-P}_1=\norm{J_-}_1$, establishing Equation~\eqref{eq:choibound} across all CP operators via Equation~\eqref{eq:choi}. Imposing trace preservation ($\Tr_{\mathrm{out}}P=I_d$) restricts the feasible set to an affine slice that need not contain $J_+$.
+\end{proof}
+
+As summarized alongside Hoeffding estimation in Equation~\eqref{eq:hoeffding}, Proposition~\ref{prop:choi} bounds Choi-operator trace distance rather than state-output error directly. Tomographic reconstruction for nonlinear models must therefore be paired with Equation~\eqref{eq:lindef}. For bounded normalized equivariance samples $e(g_k)\in[0,1]$, Hoeffding's inequality bounds sample-mean uncertainty by
+\begin{equation}\label{eq:hoeffding}
+\Pr\{\abs{\widehat\mu-\mu}\geq\epsilon\}
+\leq2\exp(-2n\epsilon^2),\qquad 0\leq e(g)\leq1,
+\end{equation}
+which yields a $\pm 0.054$ half-width at $n=640$ ($\alpha=0.05$) for bounded means. Unnormalized maximum deviations stored in T3 exceed unity and are reported descriptively rather than via Equation~\eqref{eq:hoeffding}.
+
+\section{Benchmark Tasks and Experimental Protocol}\label{sec:experimental}
+
+Six benchmark evaluation tasks integrate stored model predictions from four source studies and the external QD3SET-1 dataset \cite{Ullah2023} without retraining. The task architectures, reference solvers, shifted-protocol splits, and independent inferential units are summarized in Table~\ref{tab:tasks}.
+
+\begin{table}[ht!]
+\caption{Six benchmark evaluation tasks, physical reference systems, protocol shifts, and independent inferential units.}\label{tab:tasks}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{1.45cm}p{2.75cm}p{3.45cm}p{2.85cm}}
+\toprule
+Task & Physical system & Standard and shifted protocols & Independent unit \\
+\midrule
+T1-spin & 6-spin dissipative XXZ ring (Lindblad, $J=1$, $\Delta=0.5$) & Site Bloch trajectories ($K_{\mathrm{train}}=10$) and extrapolation to 40 steps & Test trajectory ($128$ split) \\
+T1-device & 7-qubit circuits (simulated IBM Lagos noise model) & Local circuit Bloch vectors ($K_{\mathrm{train}}=5$) and extrapolation to 16 steps & Test circuit \\
+T2a & Spin--boson HEOM (D2 multi-state sets) & 4 tomography inputs and 2 unseen initial density states & Bath setting ($n=12$ pairs) \\
+T2b & QD3SET-1 spin--boson (3,000-step collection) & In-distribution test vs.\ held-out bath coupling $\lambda\in\{0.9,1.0\}$ & Bath setting ($n=24$ pairs) \\
+T3 & Dissipative gauge-covariant spin rings & Canonical frame vs.\ random local unitary frames & Test system ($n=16$ pairs) \\
+T4 & Controlled spin--boson gate synthesis & Surrogate test distance vs.\ HEOM-verified pulse fidelity & Model--seed pair ($n=6$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In T1-spin, the source generator simulates $256/64/128$ train/validation/test trajectories of six-spin XXZ chains ($h_x=0.6$, $\gamma_1=0.1$, $\gamma_\phi=0.05$, $\Delta t=0.25$) with a cross-checked Lindblad reference discrepancy of $4.22\times 10^{-7}$. In T1-device, seven-qubit trajectories are drawn from a stored simulated device-noise model (2,000 nominal shots per basis in the source generator, evaluated strictly on stored simulation trajectories without hardware execution). Both T1 tasks score site-resolved Bloch vectors over 12 learned families (five seeds each) plus persistence and exact steady-state controls.
+
+Both spin--boson tasks (T2a and T2b) share the spin--boson Hamiltonian
+\begin{equation}\label{eq:spinboson}
+H_{SE}=\frac{\epsilon}{2}\sigma_z+\frac{\Delta}{2}\sigma_x
++\sum_k\omega_k b_k^\dagger b_k
++\sigma_z\sum_k g_k(b_k+b_k^\dagger),
+\end{equation}
+evaluated strictly under Equation~\eqref{eq:spinboson} on the later equal-budget 3,000-step model collection rather than pooling with earlier 800-step runs. T2a tests four families (\cptpme, GRU-AR, Banchi-RNN, AIQD-su(2), three seeds each) on four tomographic inputs versus two unseen states. T2b evaluates eight families across QD3SET-1 and held-out coupling $\lambda$. T3 evaluates six spin-ring architectures---GQIN, GQIN-noT, QIN-noneq, CanonGNN, and MPNN (three seeds each), plus single-instance MeanField, giving $16$ pairs---under local gauge transforms \cite{Luo2021,Favoni2022}. T4 compares three seeds each of \cptpme{} and GRU via the surrogate-versus-HEOM control exploitation gap:
+\begin{equation}\label{eq:controlgap}
+G_{m,\xi}=\E_{\mathrm{verified\ pulses}}
+\abs{\widehat F_{m,\xi}-F_{\mathrm{HEOM}}},
+\end{equation}
+where HEOM verification fidelity is withheld during pulse optimization.
+
+\section{Diagnostic Results and Axis-by-Axis Analysis}\label{sec:results}
+
+\subsection{Model ranking reversals and consistency sensitivity}
+Adding physical-consistency penalties changes model rankings where candidates break map or frame rules, while leaving rankings steady where all contenders pass baseline admissibility. As shown in Figure~\ref{fig:rankings}, at $w=1.0$ the T2b spin--boson ranking undergoes a sharp reversal (Kendall $\tau=0.214$, 95\% CI $[0.214,0.286]$). Across all weights $w\in\{0.5,1,2\}$, \cptpme{} rises from second to first place and Free-linear drops from first to seventh. On T3 gauge rings, GQIN stays first, yet non-equivariant comparators shuffle sharply ($\tau=0.333$, $[0.333,0.333]$), moving QIN-noneq from second to fifth and MPNN from fourth to sixth. By contrast, T1-device and T2a keep $\tau=1.000$ across all weights. T1-spin holds $\tau=1.000$ at $w\in\{0.5,1\}$ and $0.970$ at $w=2$, with Transformer stable at rank 1.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig3.pdf}
+\caption{Model ranking shifts between trajectory-only error and consistency-aware scoring. Panels (a) and (b) trace paired rank changes at $w=1.0$ for T2b spin--boson (top-one flip from Free-linear to \cptpme{}, $\tau=0.21$) and T3 gauge rings (leader GQIN stable with major middle-rank reordering, $\tau=0.33$). Panel (c) reports Kendall rank agreement $\tau$ and 2,000-replicate bootstrap 95\% intervals across $w\in\{0.5,1.0,2.0\}$ for all five rankable tasks.}\label{fig:rankings}
+\end{figure}
+
+The summary in Table~\ref{tab:ranking} brings together five-task ranking agreement and the T2b diagnostic breakdown behind the reversal. Free-linear achieves the lowest in-distribution trace distance ($0.002835$ vs.\ $0.003251$ for \cptpme{}) and near-zero mixture non-linearity ($3.20\times 10^{-7}$). However, negative Choi eigenvalues ($\max-\lambda_{\min}=0.2022$) and nonzero invalid outputs ($0.0025$) drive the rank reversal once map positivity enters the score. Meanwhile, Banchi-RNN records zero invalid states ($0.0000$) yet shows substantial mixture non-linearity ($\delta_{\max}=0.1543$).
+
+\begin{table}[ht!]
+\caption{Within-task ranking sensitivity across five tasks (top) and T2b model-level diagnostics (bottom; D2 linearity and worst-seed Choi spectral penalties where defined, dash indicates nonlinear architecture without tomographic Choi test).}\label{tab:ranking}
+\centering\scriptsize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lccccl@{}}
+\toprule
+Task & $\tau$ ($0.5$) & $\tau$ ($1$) & $\tau$ ($2$) & Top-1 (TD $\to$ Comp.) & Outcome \\
+\midrule
+T1-spin & 1.000 & 1.000 & 0.970 & Transf.\ $\to$ Transf. & 12 models \\
+T1-device & 1.000 & 1.000 & 1.000 & NODE $\to$ NODE & 12 models \\
+T2a & 1.000 & 1.000 & 1.000 & \cptpme{} $\to$ \cptpme{} & 4 families \\
+T2b & 0.214 & 0.214 & 0.214 & Free-lin.\ $\to$ \cptpme{} & Top-1 flip \\
+T3 & 0.333 & 0.333 & 0.333 & GQIN $\to$ GQIN & Reordered \\
+\midrule
+T2b model & ID TD & Invalid $I$ & $\delta_{\max}$ & Choi penalty & OOD excess \\
+\midrule
+\cptpme{} & 0.0033 & 0.0000 & $2.58\times 10^{-7}$ & 0.0000 & $+0.0016$ \\
+Free-linear & 0.0028 & 0.0025 & $3.20\times 10^{-7}$ & 0.2022 & $+0.0089$ \\
+GRU-AR & 0.0043 & 0.0031 & $3.42\times 10^{-2}$ & --- & $+0.0006$ \\
+Semi-Markov & 0.0055 & 0.0000 & $2.78\times 10^{-7}$ & 0.0000 & $+0.0040$ \\
+Banchi-RNN & 0.0062 & 0.0000 & $1.54\times 10^{-1}$ & --- & $+0.0011$ \\
+Embedding & 0.0063 & 0.0000 & $2.64\times 10^{-6}$ & 0.0000 & $+0.0032$ \\
+Markov & 0.0097 & 0.0000 & $9.69\times 10^{-7}$ & 0.0000 & $+0.0048$ \\
+AIQD-$\mathfrak{su}(2)$ & 0.0719 & 0.0247 & $3.12\times 10^{-1}$ & --- & $-0.0338$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Shifted-protocol failure associations and negative boundaries}
+Cross-protocol checks in Figure~\ref{fig:assoc} and Table~\ref{tab:associations} show when standard-protocol defects forecast shifted-protocol failure. Defects track failure closely when they probe the shifted physical axis, yet do not generalize to unrelated bath-parameter shifts. In T2a, maximum mixture-linearity defect correlates strongly with excess error on unseen initial density matrices ($\rho_s=0.965$, 95\% CI $[0.779,1.000]$, $n=12$). In T3, maximum equivariance discrepancy correlates closely with gauge-shift excess error ($\rho_s=0.908$, $[0.626,0.989]$, $n=16$). In T4, invalid-state fraction tracks the HEOM-verified control exploitation gap ($\rho_s=0.880$, $[0.492,1.000]$, $n=6$), with GRU showing an $8.7\times$ larger mean gap ($0.0939$ vs.\ $0.0108$ for \cptpme{}). Standard test distance correlates at a matching level ($\rho_s=0.886$), preventing causal separation of state invalidity from baseline accuracy in that two-family comparison.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig4.pdf}
+\caption{Spearman associations between standard-protocol physical defects and shifted-protocol excess errors across model--seed units, reporting 4,000-replicate unadjusted bootstrap 95\% intervals. Panels (a)--(c) confirm strong positive associations for matched initial-state shifts (T2a), frame shifts (T3), and control verification (T4), whereas panel (d) presents the negative T2b coupling-shift outcome ($\rho_s=-0.51$), showing that output positivity does not predict bath extrapolation.}\label{fig:assoc}
+\end{figure}
+
+Crucially, T2b invalid-state fraction shows a negative correlation with coupling-shift excess error ($\rho_s=-0.512$, 95\% CI $[-0.840,0.003]$, $n=24$). That negative slope is driven partly by AIQD-su(2), which improves from high in-distribution error $0.0719$ to $0.0381$ at $\lambda\in\{0.9,1.0\}$. Because this confidence interval crosses zero across $n=24$ paired bath records, state admissibility is not a reliable predictor of bath-coupling shifts. This negative boundary shows that physical admissibility is a prerequisite rather than a universal out-of-distribution risk measure.
+
+\begin{table}[ht!]
+\caption{Shifted-protocol Spearman associations across model--seed records (top) and T4 control-exploitation family averages (bottom, $n=3$ seeds per family).}\label{tab:associations}
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrcr@{}}
+\toprule
+Task and diagnostic & Shifted endpoint & $\rho_s$ & 95\% CI & $n$ \\
+\midrule
+T2a: max linearity defect $\delta_{\max}$ & Unseen-initial-state excess error & 0.965 & [0.779, 1.000] & 12 \\
+T3: max equivariance error $e_{\max}$ & Local-frame shift excess error & 0.908 & [0.626, 0.989] & 16 \\
+T4: invalid-state fraction $I$ & Surrogate-vs.-HEOM control gap $G$ & 0.880 & [0.492, 1.000] & 6 \\
+T2b: invalid-state fraction $I$ & Held-out bath coupling $\lambda$ excess & $-0.512$ & [$-0.840$, 0.003] & 24 \\
+\midrule
+T4 model family & Standard test TD & Invalid $I$ & Control gap $G$ & $n$ \\
+\midrule
+\cptpme{} & 0.0087 & 0.0000 & 0.0108 & 3 \\
+GRU & 0.0368 & 0.0632 & 0.0939 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Terminal-oracle paradox and certified norm bounds}
+Fidelity-only evaluation cannot separate accurate dynamical propagation from relaxation toward an asymptotic fixed point. As shown in Figure~\ref{fig:transient} and Table~\ref{tab:transient}, the future-informed terminal-state oracle reaches $0.999598$ late-time fidelity ($0.967730$ full-trajectory fidelity) on T2b spin--boson trajectories. Yet that oracle suffers $0.142220$ transient trace error and zero transient skill ($S=0.000$) by design, versus $S=0.975$ for \cptpme{}. On T1-spin, the terminal oracle reaches $0.988346$ fidelity and $0.027713$ out-of-horizon trace error, nearly matching Transformer ($0.027005$) and MPNN ($0.027348$). Transient skill remains zero, compared with $0.646$--$0.651$ for learned message-passing models. Similarly, on T1-device, the terminal oracle attains $0.947636$ fidelity at $S=0.000$, compared with $0.942$--$0.950$ for top dynamical surrogates.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig5.pdf}
+\caption{Mean state fidelity against transient skill $S$ across (a) T2b spin--boson, (b) T1-spin XXZ ring, and (c) T1-device circuits. The terminal-state oracle attains high state fidelity ($0.948$--$0.988$ full trajectory; $0.9996$ late-time in T2b) at $S=0.00$, separating relaxation toward a stationary region from genuine transient modeling.}\label{fig:transient}
+\end{figure}
+
+Testing Propositions~\ref{prop:lin} and~\ref{prop:choi} directly on stored model outputs confirms full empirical adherence. Proposition~\ref{prop:lin} incurs $0$ violations across $77{,}184$ three-input trace-norm checks, with median worst-to-bound ratio $8.377$ above the $10^{-3}$ defect filter. Proposition~\ref{prop:choi} incurs $0$ violations across $19{,}296$ reconstructed Free-linear Choi operators against reference HEOM maps (maximum Choi negativity $0.2022$).
+
+\begin{table}[ht!]
+\caption{Transient-skill controls across T2b, T1-spin, and T1-device (top) and finite consistency checks for Propositions~\ref{prop:lin} and~\ref{prop:choi} (bottom).}\label{tab:transient}
+\centering\scriptsize\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Task & Predictor & Mean $F$ & Late $F$ / Extrap. & Skill $S$ \\
+\midrule
+T2b & Persistence & 0.4419 & 0.4050 ($F_{\mathrm{late}}$) & $-4.394$ \\
+T2b & Terminal oracle & 0.9677 & 0.9996 ($F_{\mathrm{late}}$) & 0.000 \\
+T2b & \cptpme{} & 1.0000 & 1.0000 ($F_{\mathrm{late}}$) & 0.975 \\
+T1-spin & Terminal oracle & 0.9883 & 0.0277 (extrap.) & 0.000 \\
+T1-spin & MPNN / Transf. & 0.9984 & 0.0273 / 0.0270 & 0.651 / 0.646 \\
+T1-device & Terminal oracle & 0.9476 & 0.0717 (extrap.) & 0.000 \\
+T1-device & NODE-MPNN & 0.9969 & 0.0548 (extrap.) & 0.942 \\
+T1-device & GRU-MPNN & 0.9877 & 0.1012 (extrap.) & 0.950 \\
+\midrule
+Bound & Relation & Checks & Violations & Summary \\
+\midrule
+Proposition~\ref{prop:lin} & $\max\D(f,L)\ge\delta_f/2$ & 77,184 & 0 & Med.\ ratio $8.377$ \\
+Proposition~\ref{prop:choi} & $\|J-J(\Phi)\|_1\ge\mathcal{N}(J)$ & 19,296 & 0 & Max $\mathcal{N}=0.2022$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Axis-by-axis failure anatomy beyond top-one rank flips}
+A natural critique of consistency benchmarking is that the top-one leader changes in only one of five rankable tasks (T2b). Evaluating each diagnostic axis individually across task records reveals why scalar rank stability hides severe structural failures, as quantified in Figure~\ref{fig:axis_breakdown}.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig6.pdf}
+\caption{Axis-by-axis physical failure anatomy across benchmark tasks. Panel (a) shows T2a models where Banchi-RNN maintains $I=0$ invalid states yet incurs $\delta_{\max}=0.268$ mixture non-linearity and $+0.016$ unseen-state excess error. Panel (b) shows T2b where Free-linear achieves the lowest in-distribution trace distance ($0.0028$) and negligible linearity defect ($3.2\times 10^{-7}$) yet exhibits Choi negativity $0.202$ and elevated OOD coupling degradation. Panel (c) shows T3 where QIN-noneq ties GQIN on canonical frames ($0.055$) with zero invalid outputs yet suffers $3.3\times$ error escalation ($0.182$) under local frame rotations.}\label{fig:axis_breakdown}
+\end{figure}
+
+First, on T2a (D2 multi-state HEOM), Banchi-RNN achieves zero invalid output states ($I=0.0000$) and strong tomographic accuracy ($0.00850$). Nevertheless, Banchi-RNN breaks mixture linearity at $\delta_{\max}=0.2681$ and loses $+0.0160$ on unseen initial states. Over the same task, AIQD-su(2) reaches $\delta_{\max}=0.5108$ and $+0.0423$ unseen excess error, whereas \cptpme{} holds $\delta_{\max}=3.13\times 10^{-7}$ with $+0.0001$ shift. Second, on T2b, Free-linear passes both trajectory accuracy ($0.002835$) and mixture linearity ($3.20\times 10^{-7}$). That exposes a failure mode caught only through Choi tomography ($\mathcal{N}_{\max}=0.2022$), paired with $+0.00887$ OOD coupling degradation ($5.4\times$ larger than \cptpme{} at $+0.00164$). Third, on T3 gauge rings, QIN-noneq ties GQIN in canonical coordinates ($0.05515$ vs.\ $0.05491$) with zero invalid outputs. Yet QIN-noneq fails frame covariance ($e_{\max}=0.5741$ vs.\ $5.16\times 10^{-15}$) and worsens $3.3\times$ to $0.18239$ under random local unitary transformations. Meanwhile, MPNN jumps $4.2\times$ to $0.36289$ ($e_{\max}=3.6239$, $0.1708$ invalid outputs). Thus, multi-axis physical auditing flags silent deployment risks across initial-state, tomographic, and symmetry axes even when canonical accuracy rankings stay stable.
+
+\section{Scope, Assumptions, and Validity Boundaries}\label{sec:scope}
+
+Clear interpretation of the protocol and results requires five explicit validity boundaries. First, concerning fixed-preparation and tomographic scope, Equation~\eqref{eq:reduced} assumes an initially uncorrelated product state $\rho\otimes\sigma_E$ with fixed $\sigma_E$. Nonzero mixture defects refute consistency with that fixed-preparation linear map rather than every correlated initial preparation \cite{Breuer2016}. For nonlinear architectures, four-state tomography in Equation~\eqref{eq:tomo} probes only an interpolating linear extension. Missing Choi penalties on nonlinear models (GRU-AR, Banchi-RNN, AIQD-su(2)) therefore reflect interface non-applicability rather than verified complete positivity. Second, regarding norm comparators and cone geometry, Proposition~\ref{prop:lin} bounds discrepancy against complex-linear Hermiticity-preserving comparators on the evaluated triple. Proposition~\ref{prop:choi} measures Choi trace-norm distance to the unrestricted completely positive cone rather than the generally larger trace-preserving slice or state-space diamond norm. Third, with respect to model-family clustering and unadjusted intervals, Spearman bootstrap intervals for shifted-protocol associations resample $(m,\xi)$ pairs across $n\in\{6,12,16,24\}$ observations without across-task multiplicity correction. Because seeds within one family share architecture and training data, those intervals report descriptive uncertainty within the evaluated collection rather than independent population inference across unseen architectures or single-mechanism causal effects (as seen in T4 test-distance confounding, $\rho_s=0.886$). Fourth, for terminal-oracle and transient-skill interpretation, the terminal-state oracle accesses the future state $\rho(T)$ and acts strictly as a relaxation baseline rather than a deployable predictor or certified stationary generator state. Positive transient skill measures improvement over persistence and terminal baselines without proving exact identification of a non-Markovian memory kernel. Fifth, regarding simulation sources and system scale, all numerical results come from fixed small-scale simulation sets (6-spin rings, 7-qubit simulated Lagos noise model, 1-qubit spin--boson HEOM/QD3SET-1) without retraining or live quantum processor execution. Local Bloch-vector checks on T1 do not certify global multi-qubit Choi positivity, and unnormalized maximum equivariance defects above one fall outside the bounded-mean Hoeffding regime of Equation~\eqref{eq:hoeffding}. Analogous boundary checks separating nominal accuracy from structural validity also appear in smoothing-aware heterogeneous caching \cite{Tuan2026slot}, perturbed federated summary exchange under model heterogeneity \cite{Tuan2026fedpuc}, and controlled failure limits of rigid operator priors \cite{Tuan2026retarded}. Those studies show the wider need to test structural invariants directly rather than generalizing from in-distribution scores.
+
+\section{Conclusion}\label{sec:conclusion}
+
+Trajectory accuracy alone hides three structural blind spots in neural surrogates for open quantum dynamics: statistical-mixture non-linearity and Choi negativity, broken local-frame covariance, and dissipative relaxation toward asymptotic states. Pairing a five-axis evaluation protocol with two tight trace-norm bounds shows that consistency-aware scoring flips the leading model on spin--boson trajectories ($\tau=0.214$) and strongly reorders gauge-ring predictors ($\tau=0.333$). Where candidates meet baseline admissibility, rankings stay unchanged. Standard-protocol linearity and equivariance defects show strong rank associations with matched initial-state ($\rho_s=0.965$) and frame-shift ($\rho_s=0.908$) excess errors. In contrast, the negative coupling-shift association ($\rho_s=-0.512$) marks the boundary where output positivity stops predicting parameter shifts. Together with the $0.9996$ late-time fidelity terminal-oracle counterexample and zero-violation checks across $77{,}184$ and $19{,}296$ stored outputs, these findings deliver a clear, falsifiable protocol for auditing physical consistency without overclaiming universal transfer.
+
+\backmatter
+
+\bmhead{Declarations}
+
+\bmhead{Authors' contributions}
+Nguyen Minh Tuan and Bui Phi Hung contributed to conceptualization, data curation, methodology, formal analysis, software verification, visualization, and original draft preparation. Phayung Meesad contributed to methodology, validation, visualization, and manuscript editing.
+
+\bmhead{Availability of data and materials}
+Supporting data and code derived from the source studies and QD3SET-1 are publicly available at \url{https://github.com/Thien-y1502/quantum-consistency-benchmark-artifact}.
+
+\bmhead{Competing interests}
+The authors confirm no competing interests.
+
+\bmhead{Funding}
+Not applicable.
+
+\bmhead{Ethics approval and consent to participate}
+Not applicable.
+
+\bmhead{Consent for publication}
+Not applicable.
+
+\bmhead{Acknowledgments}
+The authors thank the anonymous reviewers for constructive comments and suggestions.
+
+\begin{thebibliography}{99}
+
+\bibitem{Tanimura2020} Tanimura, Y. (2020). Numerically \textquotedblleft exact\textquotedblright{} approach to open quantum dynamics: The hierarchical equations of motion (HEOM). The Journal of Chemical Physics, 153(2), 020901. https://doi.org/10.1063/5.0011599
+
+\bibitem{Strathearn2018} Strathearn, A., Kirton, P., Kilda, D., Keeling, J., \& Lovett, B. W. (2018). Efficient non-Markovian quantum dynamics using time-evolving matrix product operators. Nature Communications, 9(1), 3322. https://doi.org/10.1038/s41467-018-05617-3
+
+\bibitem{Breuer2016} Breuer, H.-P., Laine, E.-M., Piilo, J., \& Vacchini, B. (2016). Colloquium: Non-Markovian dynamics in open quantum systems. Reviews of Modern Physics, 88(2), 021002. https://doi.org/10.1103/revmodphys.88.021002
+
+\bibitem{ZhangChen2025} Zhang, J., \& Chen, L. (2025). A non-Markovian neural quantum propagator and its application in the simulation of ultrafast nonlinear spectra. Physical Chemistry Chemical Physics, 27(1), 182--189. https://doi.org/10.1039/d4cp03736g
+
+\bibitem{Cao2026PRB} Cao, L., Ge, L., Zhang, D., Li, X., Pan, J., Wang, Y., Xu, R., Yan, Y., \& Zheng, X. (2026). Simulating non-Markovian open quantum dynamics with neural quantum states. Physical Review B, 113(14), L140301. https://doi.org/10.1103/f6dt-qxvr
+
+\bibitem{Cao2026JCP} Cao, L., Ge, L., Zhang, D., Wang, Y., Xu, R., Yan, Y., \& Zheng, X. (2026). Simulating non-Markovian open quantum dynamics by exploiting physics-informed neural network. The Journal of Chemical Physics, 164(19), 194101. https://doi.org/10.1063/5.0332977
+
+\bibitem{Biswas2026} Biswas, S., \& Paspalakis, E. (2026). Learning and inverting driven open quantum systems via physics-informed neural networks. Machine Learning: Science and Technology, 7(2), 025022. https://doi.org/10.1088/2632-2153/ae4b84
+
+\bibitem{Jamiolkowski1972} Jamio\l kowski, A. (1972). Linear transformations which preserve trace and positive semidefiniteness of operators. Reports on Mathematical Physics, 3(4), 275--278. https://doi.org/10.1016/0034-4877(72)90011-0
+
+\bibitem{Choi1975} Choi, M.-D. (1975). Completely positive linear maps on complex matrices. Linear Algebra and its Applications, 10(3), 285--290. https://doi.org/10.1016/0024-3795(75)90075-0
+
+\bibitem{Sentz2026} Sentz, P., Nicholson, S., Cho, Y., Reddy, S., Keith, B., \& G\"unther, S. (2026). Learning thermodynamic master equations for open quantum systems. Quantum, 10, 2151. https://doi.org/10.22331/q-2026-07-01-2151
+
+\bibitem{UllahRichardson2025} Ullah, A., \& Richardson, J. O. (2025). Machine learning meets su(n) Lie algebra: Enhancing quantum dynamics learning with exact trace conservation. The Journal of Chemical Physics, 162(24), 244106. https://doi.org/10.1063/5.0266604
+
+\bibitem{Atif2026} Atif, M., Ullah, A., \& Yang, M. (2026). Toward quantum-aware machine learning: Improved prediction of quantum dissipative dynamics via complex valued neural networks. The Journal of Chemical Physics, 164(9), 094104. https://doi.org/10.1063/5.0321432
+
+\bibitem{Xie2026} Xie, P., Wang, K., Mitra, A., Zhu, Y., Li, X., De Jong, W. A., \& Yang, C. (2026). Predicting open quantum dynamics with data-informed quantum-classical dynamics. Physical Review Letters, 136(1), 010402. https://doi.org/10.1103/7lsx-ssjl
+
+\bibitem{Wallace2025} Wallace, S., Altmann, Y., Gerardot, B. D., Gauger, E. M., \& Bonato, C. (2025). Learning the dynamics of Markovian open quantum systems from experimental data. Physical Review Research, 7(3), 033217. https://doi.org/10.1103/m66m-lnjh
+
+\bibitem{Gorini1976} Gorini, V., Kossakowski, A., \& Sudarshan, E. C. G. (1976). Completely positive dynamical semigroups of N-level systems. Journal of Mathematical Physics, 17(5), 821--825. https://doi.org/10.1063/1.522979
+
+\bibitem{Lindblad1976} Lindblad, G. (1976). On the generators of quantum dynamical semigroups. Communications in Mathematical Physics, 48(2), 119--130. https://doi.org/10.1007/bf01608499
+
+\bibitem{Rivas2014} Rivas, \'A., Huelga, S. F., \& Plenio, M. B. (2014). Quantum non-Markovianity: Characterization, quantification and detection. Reports on Progress in Physics, 77(9), 094001. https://doi.org/10.1088/0034-4885/77/9/094001
+
+\bibitem{Cerrillo2014} Cerrillo, J., \& Cao, J. (2014). Non-Markovian dynamical maps: Numerical processing of open quantum trajectories. Physical Review Letters, 112(11), 110401. https://doi.org/10.1103/physrevlett.112.110401
+
+\bibitem{Luchnikov2020} Luchnikov, I. A., Vintskevich, S. V., Grigoriev, D. A., \& Filippov, S. N. (2020). Machine learning non-Markovian quantum dynamics. Physical Review Letters, 124(14), 140502. https://doi.org/10.1103/PhysRevLett.124.140502
+
+\bibitem{Banchi2018} Banchi, L., Grant, E., Rocchetto, A., \& Severini, S. (2018). Modelling non-Markovian quantum processes with recurrent neural networks. New Journal of Physics, 20(12), 123030. https://doi.org/10.1088/1367-2630/aaf749
+
+\bibitem{Ullah2024} Ullah, A., \& Dral, P. O. (2024). MLQD: A package for machine learning-based quantum dissipative dynamics. Computer Physics Communications, 294, 108940. https://doi.org/10.1016/j.cpc.2023.108940
+
+\bibitem{Ullah2023} Ullah, A., Herrera Rodr\'iguez, L. E., Dral, P. O., \& Kananenka, A. A. (2023). QD3SET-1: A database with quantum dissipative dynamics data sets. Frontiers in Physics, 11, 1223973. https://doi.org/10.3389/fphy.2023.1223973
+
+\bibitem{Perrier2022} Perrier, E., Youssry, A., \& Ferrie, C. (2022). QDataSet, quantum datasets for machine learning. Scientific Data, 9(1), 582. https://doi.org/10.1038/s41597-022-01639-1
+
+\bibitem{Zhang2025diffusion} Zhang, J., Benavides-Riveros, C. L., \& Chen, L. (2025). Neural network solution of non-Markovian quantum state diffusion and operator construction of quantum stochastic process. The Journal of Chemical Physics, 163(19), 194103. https://doi.org/10.1063/5.0298594
+
+\bibitem{LinGao2025} Lin, K., \& Gao, X. (2025). Simulating open quantum dynamics with a neural network-enhanced non-Markovian stochastic Schr\"odinger equation. Journal of Chemical Theory and Computation, 21(12), 5803--5814. https://doi.org/10.1021/acs.jctc.5c00215
+
+\bibitem{Assil2026} Assil, H., Allati, A. E., \& Giorgi, G. L. (2026). Memory-enhanced quantum extreme learning machines for characterizing non-Markovian dynamics. Physical Review Research, 8(2), 023306. https://doi.org/10.1103/ycvz-lzgl
+
+\bibitem{ChenKuo2025} Chen, C., \& Kuo, E. (2025). Unraveling quantum environments: Transformer-assisted learning in Lindblad dynamics. Physical Review A, 112(4), 042227. https://doi.org/10.1103/gsxk-45mk
+
+\bibitem{Adriazola2026} Adriazola, J., \& Roszak, K. (2026). Learning Volterra memory kernels for non-Markovian qubit dynamics. Physical Review A, 114(4), 042615. https://doi.org/10.1103/bc2w-c6dj
+
+\bibitem{ZhongWang2026} Zhong, J., \& Wang, Z. (2026). Optimal control of open-quantum-system dynamics predicted by long short-term memory. Physical Review A, 113(6), 062442. https://doi.org/10.1103/shn6-53wk
+
+\bibitem{Linh2026} Linh, H. L. D., Hai, V. T., \& Ho, L. B. (2026). Advancing quantum process tomography through quantum compilation. Advanced Quantum Technologies, 9(2), e00494. https://doi.org/10.1002/qute.202500494
+
+\bibitem{LiuWild2026} Liu, Z., \& Wild, D. S. (2026). Efficiently learning global quantum channels with local tomography. PRX Quantum, 7(4), 043015. https://doi.org/10.1103/51mt-ghpn
+
+\bibitem{Stucchi2026} Stucchi, G., Cirac, J. I., Trivedi, R., \& Styliaris, G. (2026). Structure and classification of matrix product quantum channels. Physical Review Letters, 137(12), 120401. https://doi.org/10.1103/4216-bgrp
+
+\bibitem{Jerbi2026} Jerbi, S., Gibbs, J., Rudolph, M. S., Caro, M. C., Coles, P. J., Huang, H., \& Holmes, Z. (2026). Power and limitations of learning quantum dynamics incoherently. Physical Review Research, 8(2), 023141. https://doi.org/10.1103/s5xy-lk91
+
+\bibitem{Jing2026} Jing, M., Guo, M., Zhu, L., Yao, H., \& Wang, X. (2026). Programmable open quantum systems. Physical Review Letters, 137(4), 040403. https://doi.org/10.1103/yqlr-2dhr
+
+\bibitem{Gandhari2026} Gandhari, S., \& Gullans, M. J. (2026). Quantum non-Markovian noise in randomized benchmarking of spin-boson models. Physical Review Research, 8(2), 023075. https://doi.org/10.1103/z8zh-n1hl
+
+\bibitem{Du2026} Du, Y., Zhu, Y., Zhang, Y., Hsieh, M., Rebentrost, P., Gao, W., You, Y., Eisert, J., Chiribella, G., Tao, D., Sanders, B. C., \& Wu, Y. (2026). Artificial intelligence for representing and characterizing quantum systems. Nature Reviews Physics, 8(9), 579--596. https://doi.org/10.1038/s42254-026-00962-5
+
+\bibitem{TuanThua2026} Tuan, N. M., \& Thua, H. T. (2026). On implementing Hirota bilinear neural network method and physic-informed of a new fourth-order nonlinear (3+1)-dimensional Ablowitz--Kaup--Newell--Segur equation. Journal of Computational Mathematics and Data Science, 21, 100138. https://doi.org/10.1016/j.jcmds.2026.100138
+
+\bibitem{Tuan2025zamp} Tuan, N. M., \& Meesad, P. (2025). New solutions of sixth-order Benney--Luke equation using bilinear neural network method. Zeitschrift f\"ur angewandte Mathematik und Physik, 76(4), 133. https://doi.org/10.1007/s00033-025-02516-8
+
+\bibitem{Tuan2025cciot} Tuan, N. M., Van, C. V., \& Son, N. H. (2025). A practical evaluation of paging algorithm smoothness: Trade-offs between competitiveness and stability. Proceedings of the 2025 10th International Conference on Cloud Computing and Internet of Things, 53--60. https://doi.org/10.1145/3785520.3785528
+
+\bibitem{Luo2021} Luo, D., Carleo, G., Clark, B. K., \& Stokes, J. (2021). Gauge equivariant neural networks for quantum lattice gauge theories. Physical Review Letters, 127(27), 276402. https://doi.org/10.1103/physrevlett.127.276402
+
+\bibitem{Favoni2022} Favoni, M., Ipp, A., M\"uller, D. I., \& Schuh, D. (2022). Lattice gauge equivariant convolutional neural networks. Physical Review Letters, 128(3), 032003. https://doi.org/10.1103/physrevlett.128.032003
+
+\bibitem{Tuan2026slot} Minh Tuan, N., Meesad, P., Phi Hung, B., \& Maliyaem, M. (2026). SLOT-GUARD-LRU: A Smoothing-Aware Page Replacement Policy for Heterogeneous Slot-Based Caches. Lecture Notes in Networks and Systems, pp. 88--98. \url{https://doi.org/10.1007/978-3-032-28048-0_9}
+
+\bibitem{Tuan2026fedpuc} Tuan, N. M., \& Phi Hung, B. (2026). FedPUC: Support-Adaptive Perturbed Summary Communication for Model-Heterogeneous Federated Learning. 2026 10th International Conference on I-SMAC (IoT in Social, Mobile, Analytics and Cloud) (I-SMAC), pp. 798--803. https://doi.org/10.1109/i-smac70384.2026.11747489
+
+\bibitem{Tuan2026retarded} Tuan, N. M., \& Hung, B. P. (2026). Failure boundaries of a rigid wave prior in operator learning: a controlled study of retarded--dispersion attention. Machine Learning for Computational Science and Engineering, 2(2), 65. https://doi.org/10.1007/s44379-026-00111-w
+
+\end{thebibliography}
+\end{document}

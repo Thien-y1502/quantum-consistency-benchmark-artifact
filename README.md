@@ -4,6 +4,17 @@
 
 Reproducibility code, benchmark data, and vector figures for consistency-aware evaluation of learned quantum dynamics surrogates.
 
+## Quick CPU Start (scikit-learn / NumPy / SciPy — No PyTorch Required)
+
+To train and audit a lightweight CPU-only `scikit-learn` quantum-channel trajectory surrogate (`Unconstrained-MLP`, `Free-Linear-Ridge`, and `Covariant-CPTP-Ridge` with Stiefel-QR CPTP projection) across all five physical-consistency axes (trajectory discrepancy, state admissibility, mixture linearity + Theorem M1, tomographic Choi positivity + Theorem M2, and $SO(3)$ local-frame covariance) and verify all archived benchmark statistics without installing PyTorch:
+
+```bash
+pip install -r requirements_cpu.txt
+python run_sklearn_repro.py
+```
+
+Verified summary JSON and diagnostic figures are written to `outputs_cpu/`. The original PyTorch benchmark script (`reproducibility/p6bench_R09.py`) and archived data remain intact for provenance.
+
 ## Repository Structure
 
 - `experiments/` — Executable simulation, statistical analysis, and verification scripts along with exact CSV/JSON result tables.

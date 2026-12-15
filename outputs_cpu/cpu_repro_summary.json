@@ -1,0 +1,95 @@
+{
+  "repo": "17_Beyond_Trajectory_Accuracy (quantum-consistency-benchmark-artifact)",
+  "elapsed_seconds": 2.791,
+  "live_sklearn_5axis_surrogates": {
+    "Unconstrained-MLP": {
+      "axis1_td_std": 0.21224,
+      "axis1_td_unseen": 0.22129,
+      "axis2_invalid_frac": 0.14554,
+      "axis2_max_neg_eig": 0.227656,
+      "axis3_linearity_defect_max": 0.247131,
+      "axis4_choi_negativity_max": 0.670551,
+      "axis5_so3_covariance_err_max": 1.5881882632219015,
+      "theorem_m1_checks": 160,
+      "theorem_m1_violations": 0,
+      "theorem_m2_checks": 160,
+      "theorem_m2_violations": 0
+    },
+    "Free-Linear-Ridge": {
+      "axis1_td_std": 0.07344,
+      "axis1_td_unseen": 0.06629,
+      "axis2_invalid_frac": 0.08571,
+      "axis2_max_neg_eig": 0.098514,
+      "axis3_linearity_defect_max": 0.0,
+      "axis4_choi_negativity_max": 0.316751,
+      "axis5_so3_covariance_err_max": 0.18555693686733168,
+      "theorem_m1_checks": 160,
+      "theorem_m1_violations": 0,
+      "theorem_m2_checks": 160,
+      "theorem_m2_violations": 0
+    },
+    "Covariant-CPTP-Ridge": {
+      "axis1_td_std": 0.01776,
+      "axis1_td_unseen": 0.01674,
+      "axis2_invalid_frac": 0.0,
+      "axis2_max_neg_eig": 0.0,
+      "axis3_linearity_defect_max": 0.0,
+      "axis4_choi_negativity_max": 0.0,
+      "axis5_so3_covariance_err_max": 5.78887178883693e-15,
+      "theorem_m1_checks": 160,
+      "theorem_m1_violations": 0,
+      "theorem_m2_checks": 160,
+      "theorem_m2_violations": 0
+    }
+  },
+  "archived_verification": {
+    "rq2_spearman_exact_parity": {
+      "T2a": {
+        "spearman_rho": 0.965035,
+        "n": 12,
+        "desc": "Linearity defect vs unseen excess"
+      },
+      "T2b": {
+        "spearman_rho": -0.511872,
+        "n": 24,
+        "desc": "Invalidity vs OOD excess"
+      },
+      "T3": {
+        "spearman_rho": 0.907564,
+        "n": 16,
+        "desc": "Equivariance err vs gauge excess"
+      },
+      "T4": {
+        "spearman_rho": 0.880406,
+        "n": 6,
+        "desc": "Invalidity vs control gap"
+      }
+    },
+    "t2b_ranking_w0p5": {
+      "w": 0.5,
+      "kendall_tau": 0.21428571428571427,
+      "tau_ci_lo": 0.21428571428571427,
+      "tau_ci_hi": 0.2857142857142857,
+      "top1_changed": 1,
+      "best_by_td": "Free-linear (W8,dM2)",
+      "best_by_composite": "CPTP-ME (W8,dM2)"
+    },
+    "rq4_theorem_m1_archived": {
+      "violations": 0,
+      "checks": 77184,
+      "median_worst_over_bound": 8.377452850341797
+    },
+    "rq4_theorem_m2_archived": {
+      "violations": 0,
+      "checks": 19296,
+      "max_choi_negativity": 0.2021989709806719
+    },
+    "fig6_rows_verified": 18
+  },
+  "generated_files": [
+    "outputs_cpu\\qcb_sklearn_5axis_surrogate.png",
+    "outputs_cpu\\qcb_sklearn_5axis_surrogate.pdf",
+    "outputs_cpu\\qcb_archived_rankings_and_rq2.png",
+    "outputs_cpu\\qcb_archived_rankings_and_rq2.pdf"
+  ]
+}

@@ -15,13 +15,22 @@ import sys
 
 import numpy as np
 import pandas as pd
-import torch
 from scipy import stats
+
+try:
+    import torch
+    HAS_TORCH = True
+except ImportError:
+    torch = None
+    HAS_TORCH = False
 
 ROOT = os.environ.get("P6_ROOT", "F:/Quantum_Claude")
 P2 = ROOT + "/paper2_nm"
-sys.path.insert(0, P2 + "/code")
-import p2nm  # noqa: E402
+if HAS_TORCH and os.path.isdir(P2 + "/code"):
+    sys.path.insert(0, P2 + "/code")
+    import p2nm  # noqa: E402
+else:
+    p2nm = None
 
 W_GRID = (0.5, 1.0, 2.0)
 RNG = np.random.default_rng(0)
@@ -235,6 +244,14 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
+    if not HAS_TORCH or p2nm is None or not os.path.isdir(ROOT):
+        print("PyTorch or frozen raw P6_ROOT checkpoint directory unavailable; delegating to CPU NumPy/SciPy/scikit-learn repro pipeline.", flush=True)
+        from pathlib import Path
+        repo_root = Path(__file__).resolve().parents[1]
+        sys.path.insert(0, str(repo_root))
+        import run_sklearn_repro
+        run_sklearn_repro.main()
+        return
     torch.set_num_threads(2)
     res = {}
     res.update(paper2(a.out))

@@ -6,7 +6,7 @@
 
   "research_question": "RQ2 (Standard-Protocol Defects vs. Shifted-Protocol Excess Error)",
 
-  "source_csv": "<LOCAL_PATH_SCRUBBED>",
+  "source_csv": "figures_studio/fig4/plot_data.csv",
 
   "source_sha256": "030ebe564158aa02f9e4aa3ec8fcacc7e3a3d9cfcf86b573586b31100029cf73",
 

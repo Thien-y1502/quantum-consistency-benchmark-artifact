@@ -6,7 +6,7 @@
 
 
 
-**Source Data:** <LOCAL_PATH_SCRUBBED> (SHA-256: ebb4bc4d7c39be40032e0417271748f99d036dc98777e0980fceb4a86011142a)
+**Source Data:** figures_studio/fig2/plot_data.csv (SHA-256: ebb4bc4d7c39be40032e0417271748f99d036dc98777e0980fceb4a86011142a)
 
 
 

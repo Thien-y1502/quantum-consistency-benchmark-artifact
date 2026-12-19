@@ -6,7 +6,7 @@
 
   "research_question": "RQ3 (Dissipative Relaxation vs. Transient Prediction)",
 
-  "source_csv": "<LOCAL_PATH_SCRUBBED>",
+  "source_csv": "figures_studio/fig5/plot_data.csv",
 
   "source_sha256": "a383291ad32bba817c1ad6ed2a2859bd8fc3f68619251e764c2d9f25aab4d102",
 

@@ -6,7 +6,7 @@
 
   "research_question": "RQ1 / RQ2 (Multi-Axis Blind Spot Diagnostics)",
 
-  "source_csv": "<LOCAL_PATH_SCRUBBED>",
+  "source_csv": "figures_studio/fig6/plot_data.csv",
 
   "source_sha256": "9f472577bbca4ed5efd0c7f73f0aa91da8bcd934c42ed2a5eb56f92697a667a3",
 

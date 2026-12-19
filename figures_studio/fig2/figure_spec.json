@@ -6,7 +6,7 @@
 
   "research_question": "Theory (Propositions 1 and 2, Local-Frame Covariance)",
 
-  "source_csv": "<LOCAL_PATH_SCRUBBED>",
+  "source_csv": "figures_studio/fig2/plot_data.csv",
 
   "source_sha256": "ebb4bc4d7c39be40032e0417271748f99d036dc98777e0980fceb4a86011142a",
 
